@@ -297,7 +297,7 @@ check_signin_claude() {
       report permissions-claude warn "Permissions (Claude)" "Claude Code starts in bypassPermissions by default. Today's exercises need the prompts on: start it with --permission-mode default."
       ;;
     '') report permissions-claude warn "Permissions (Claude)" "Claude Code didn't report its default mode." ;;
-    *) report permissions-claude ok "Permissions (Claude)" "Default mode: $_mode. It asks before anything its rules don't allow." ;;
+    *) report permissions-claude ok "Permissions (Claude)" "Default mode: $_mode, not bypassPermissions." ;;
   esac
 }
 
@@ -449,12 +449,13 @@ need_name() {
 read_demos() {
   awk '
     function flush() { if (name != "") print name "\t" step "\t" needs "\t" without "\t" workif }
-    function value(s) { sub(/^[^:]*:[ \t]*/, "", s); gsub(/[\[\]]/, "", s); gsub(/,[ \t]*/, " ", s); return s }
+    function value(s) { sub(/^[^:]*:[ \t]*/, "", s); return s }
+    function list(s) { s = value(s); gsub(/[\[\]]/, "", s); gsub(/,[ \t]*/, " ", s); return s }
     /^[ \t]*- name:/ { flush(); name = value($0); step = "-"; needs = ""; without = "Review"; workif = ""; next }
     /^[ \t]*step:/ { step = value($0); next }
-    /^[ \t]*needs:/ { needs = value($0); next }
+    /^[ \t]*needs:/ { needs = list($0); next }
     /^[ \t]*without:/ { without = value($0); next }
-    /^[ \t]*work_if_only_missing:/ { workif = value($0); next }
+    /^[ \t]*work_if_only_missing:/ { workif = list($0); next }
     END { flush() }
   ' "$ROOT/readiness/demos.yaml"
 }
@@ -535,7 +536,7 @@ check_claude
 check_copilot
 check_docker
 check_port 8080 "PetClinic"
-check_port 15432 "Step 2's database"
+check_port 15432 "step 2's database"
 check_disk
 check_playwright
 ask_signin
