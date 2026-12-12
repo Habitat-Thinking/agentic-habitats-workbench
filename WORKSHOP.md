@@ -1,0 +1,50 @@
+# The Agentic Habitats workshop
+
+## What the day is
+
+A day of working with coding agents, and of the habitat they work in. Each step starts with a short demo: an agent, Claude Code or Copilot CLI, doing a real task on this repository, Spring PetClinic. Then you do it yourself, and we talk about what happened. Most of the day is about judgement, not typing: what you asked for, what came back, and what it would take to put it right.
+
+**No one needs an agent to take part.** Everyone does the bets, the cards and the walls, whatever their track.
+
+## Before you come
+
+1. Clone this repository.
+2. Run the readiness check, from the repository's root:
+
+   ```sh
+   readiness/readiness.sh
+   ```
+
+   Or, if you have Claude Code or Copilot CLI, start it here and ask it to "check my readiness for the workshop".
+
+   It checks your tools, then tells you which track you're on for each demo, and what to do about anything missing. It changes nothing on your machine, and asks before it sends the one short test prompt that checks you're signed in. It runs on macOS and Linux; on Windows, run it in WSL.
+
+3. Fix what you can. Bring the rest.
+
+**Doors open at 08:30 for help** with anything the check found.
+
+## The three tracks
+
+You may be on a different track for each step. The readiness check tells you which.
+
+- **Run it:** you can run the exercise as shown.
+- **Work it:** you can do the exercise with your own agent, but part of it is done from the review material instead.
+- **Review it:** you work from the review material and the published episode.
+
+The review track is for anyone who can't, or may not, run an agent: no licence, no network, or a policy that says no. It works from what an agent really did, in the takes behind the published episodes.
+
+## Where everything is
+
+| Where | What |
+|---|---|
+| `WORKSHOP.md` | This page |
+| `exercises/` | One page per step of the opening block: `00-the-fast-change.md`, `01-the-other-mind.md`, `02-the-question.md` |
+| `review/` | The review track: each demo's change and transcript, per harness |
+| `readiness/` | The readiness check, and what each demo needs (`demos.yaml`) |
+| `world/` | The clinic's database, already in use, for step 2 |
+| `.claude/skills/workshop-readiness/` | The readiness check as a skill, for Claude Code and Copilot CLI |
+| Everything else | Spring PetClinic, the application we work on |
+
+Each exercise starts your agent in a clean copy of the application, made by `exercises/fresh-copy.sh`, so it sees only the code.
+
+The application, Spring PetClinic, is under the Apache License 2.0. Decision4 is by Habitat Thinking, under CC BY 4.0. See `NOTICE`.
