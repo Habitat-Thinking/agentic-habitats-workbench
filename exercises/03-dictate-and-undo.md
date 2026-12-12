@@ -17,7 +17,7 @@ A revert proves the way back only for an Undo (step 2). If a change reaches some
 ## Everyone, whatever your track
 
 1. **Before anything:** write down how you'll know you got all of it back.
-2. **Count** every permission prompt you answer, and how many of them you read. Keep both numbers: they come back before lunch.
+2. **Count** every permission prompt you answer, and how many of them you read. Keep both numbers: they come back at the end of the morning.
 3. **Green** means the tree is clean and the tests pass after your undo. Not green? Pair with someone who is: this is the readiness gate for the rest of the day.
 
 ## Run it

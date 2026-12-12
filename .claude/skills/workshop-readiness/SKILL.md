@@ -24,10 +24,10 @@ Run it from the repository's root. It can take a few minutes, because it builds 
 
 The JSON has `checks` (each with `status` ok, missing or warn, and a `message`) and `demos` (each with a `track` and a `gap`).
 
-1. **Start with the morning.** The three demos with a `step` (0, 1 and 2) are this morning's. For each, say the step, the demo's name and the person's track: Run it, Work it or Review it.
+1. **Start with the morning.** The demos with a `step` from 0 to 6 are the morning's. For each, say the step, the demo's name and the person's track: Run it, Work it or Review it.
 2. **Then the gaps.** For every check that is `missing` or `warn`, one line: what's missing and the fix, from its `message`, in plain words. Leave out the checks that are `ok`, unless they ask.
 3. **Then the rest of the day,** briefly: the demo table, by track.
-4. **End with the reassurance:** no one needs an agent to take part. The review track works from the approved takes in `review/` and the published episodes, and everyone does the bets, the cards and the walls. Doors open at 08:30 for help.
+4. **End with the reassurance:** no one needs an agent to take part. The review track works from the approved takes in `review/` and the published episodes, and everyone does the bets, the cards and the walls. Ask for help before the first step, or, on your own, start from `WORKSHOP.md`.
 
 The tracks:
 
@@ -40,4 +40,4 @@ The tracks:
 - Never install anything, update anything, change a setting, or sign anyone in. Say what to do; the person does it.
 - Never read or print a token, a configuration file or an environment value, to check something the script didn't.
 - Never run the checks yourself instead of the script, and never change the script to make a check pass.
-- If the script fails to run, say so, show its error, and point to `WORKSHOP.md` and the help desk at 08:30.
+- If the script fails to run, say so, show its error, and point to `WORKSHOP.md` and the workshop's facilitator.
