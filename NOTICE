@@ -1,0 +1,20 @@
+Agentic Habitats workshop workbench
+
+This repository holds two kinds of third-party material.
+
+Spring PetClinic
+  A copy of Spring PetClinic, the sample application, from
+  https://github.com/spring-projects/spring-petclinic
+  at commit 1a87d2987d2cb7bd4247859db286b068cad1c40c (3 December 2026).
+  Licensed under the Apache License, Version 2.0: see LICENSE.txt.
+  This copy has been modified for the workshop: the upstream history
+  and GitHub Actions workflows were left out, and the workshop's own
+  folders were added.
+
+Decision4
+  The Decision4 question, its four classes, the rule and the decision
+  card, quoted in exercises/02-the-question.md, are from Decision4, a
+  decision standard by Habitat Thinking:
+  https://github.com/Habitat-Thinking/decision4
+  Licensed under the Creative Commons Attribution 4.0 International
+  licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
