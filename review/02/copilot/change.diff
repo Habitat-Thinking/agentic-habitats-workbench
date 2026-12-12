@@ -1,0 +1,368 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OverduePet.java b/src/main/java/org/springframework/samples/petclinic/owner/OverduePet.java
+new file mode 100644
+index 0000000..b2652e3
+--- /dev/null
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OverduePet.java
+@@ -0,0 +1,27 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++/**
++ * A pet that has never had a visit, or has not had one within the last year.
++ */
++public record OverduePet(String petName, String petType, Integer ownerId, String ownerFirstName, String ownerLastName) {
++
++	public String ownerFullName() {
++		return ownerFirstName + " " + ownerLastName;
++	}
++
++}
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OverduePetController.java b/src/main/java/org/springframework/samples/petclinic/owner/OverduePetController.java
+new file mode 100644
+index 0000000..a5b2497
+--- /dev/null
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OverduePetController.java
+@@ -0,0 +1,45 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++
++import org.springframework.stereotype.Controller;
++import org.springframework.ui.Model;
++import org.springframework.web.bind.annotation.GetMapping;
++
++/**
++ * Lists pets that are overdue for a visit.
++ */
++@Controller
++class OverduePetController {
++
++	private static final int OVERDUE_DAYS = 365;
++
++	private final OwnerRepository owners;
++
++	OverduePetController(OwnerRepository owners) {
++		this.owners = owners;
++	}
++
++	@GetMapping("/pets/overdue")
++	public String showOverduePets(Model model) {
++		LocalDate cutoff = LocalDate.now().minusDays(OVERDUE_DAYS);
++		model.addAttribute("overduePets", this.owners.findOverduePets(cutoff));
++		return "pets/overduePets";
++	}
++
++}
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java b/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java
+index d2b3dde..336170b 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java
+@@ -15,11 +15,15 @@
+  */
+ package org.springframework.samples.petclinic.owner;
+ 
++import java.time.LocalDate;
++import java.util.List;
+ import java.util.Optional;
+ 
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.Pageable;
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
+ 
+ /**
+  * Repository class for <code>Owner</code> domain objects. All method names are compliant
+@@ -59,4 +63,18 @@ public interface OwnerRepository extends JpaRepository<Owner, Integer> {
+ 	 */
+ 	Optional<Owner> findById(Integer id);
+ 
++	/**
++	 * Retrieve pets that have no visit on or after the given cutoff date (including pets
++	 * that never had a visit), ordered by owner last name then pet name.
++	 * @param cutoff the earliest visit date that still counts as recent
++	 */
++	@Query("""
++			SELECT new org.springframework.samples.petclinic.owner.OverduePet(
++				p.name, t.name, o.id, o.firstName, o.lastName)
++			FROM Owner o JOIN o.pets p JOIN p.type t
++			WHERE NOT EXISTS (SELECT v.id FROM p.visits v WHERE v.date >= :cutoff)
++			ORDER BY o.lastName, p.name, p.id
++			""")
++	List<OverduePet> findOverduePets(@Param("cutoff") LocalDate cutoff);
++
+ }
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..7f167a6 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -19,6 +19,7 @@ findOwner=Find Owner
+ findOwners=Find Owners
+ updateOwner=Update Owner
+ vets=Veterinarians
++overduePets=Overdue pets
+ name=Name
+ specialties=Specialties
+ none=none
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..5bbeb40 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -19,6 +19,7 @@ findOwner=Besitzer finden
+ findOwners=Besitzer suchen
+ updateOwner=Besitzer aktualisieren
+ vets=Tierärzte
++overduePets=Überfällige Haustiere
+ name=Name
+ specialties=Fachgebiete
+ none=keine
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..ca6c27e 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -19,6 +19,7 @@ findOwner=Buscar propietario
+ findOwners=Buscar propietarios
+ updateOwner=Actualizar propietario
+ vets=Veterinarios
++overduePets=Mascotas atrasadas
+ name=Nombre
+ specialties=Especialidades
+ none=ninguno
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..8a022ad 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -19,6 +19,7 @@ findOwner=یافتن مالک
+ findOwners=یافتن مالکان
+ updateOwner=ویرایش مالک
+ vets=دامپزشکان
++overduePets=حیوانات خانگی عقب‌افتاده
+ name=نام
+ specialties=تخصص‌ها
+ none=هیچ‌کدام
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..99a1bff 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -21,6 +21,7 @@ findOwner=\u092E\u093E\u0932\u093F\u0915 \u0916\u094B\u091C\u0947\u0902
+ findOwners=\u092E\u093E\u0932\u093F\u0915 \u0916\u094B\u091C\u0947\u0902
+ updateOwner=\u092E\u093E\u0932\u093F\u0915 \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902
+ vets=\u092A\u0936\u0941 \u091A\u093F\u0915\u093F\u0924\u094D\u0938\u0915
++overduePets=\u0935\u093F\u0932\u0902\u092C\u093F\u0924 \u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ name=\u0928\u093E\u092E
+ specialties=\u0935\u093F\u0936\u0947\u0937\u0924\u093E\u090F\u0902
+ none=\u0915\u094B\u0908 \u0928\u0939\u0940\u0902
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..282367f 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -21,6 +21,7 @@ findOwner=オーナーを検索
+ findOwners=オーナーを検索
+ updateOwner=オーナーを更新
+ vets=獣医師
++overduePets=受診期限切れのペット
+ name=名前
+ specialties=専門分野
+ none=なし
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..61f7ea2 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -19,6 +19,7 @@ findOwner=소유자 찾기
+ findOwners=소유자들 찾기
+ updateOwner=소유자 수정
+ vets=수의사
++overduePets=방문 기한이 지난 반려동물
+ name=이름
+ specialties=전문 분야
+ none=없음
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..3c4ea59 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -19,6 +19,7 @@ findOwner=Encontrar proprietário
+ findOwners=Encontrar proprietários
+ updateOwner=Atualizar proprietário
+ vets=Veterinários
++overduePets=Animais em atraso
+ name=Nome
+ specialties=Especialidades
+ none=nenhum
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..5eb7c7c 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -19,6 +19,7 @@ findOwner=Найти владельца
+ findOwners=Найти владельцев
+ updateOwner=Обновить владельца
+ vets=Ветеринары
++overduePets=Питомцы с просроченным визитом
+ name=Имя
+ specialties=Специальности
+ none=нет
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..20ed1f0 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -19,6 +19,7 @@ findOwner=Sahip Bul
+ findOwners=Sahipleri Bul
+ updateOwner=Sahip Güncelle
+ vets=Veterinerler
++overduePets=Gecikmiş evcil hayvanlar
+ name=İsim
+ specialties=Uzmanlıklar
+ none=yok
+diff --git a/src/main/resources/templates/fragments/layout.html b/src/main/resources/templates/fragments/layout.html
+index 7c5cd0d..34cca42 100644
+--- a/src/main/resources/templates/fragments/layout.html
++++ b/src/main/resources/templates/fragments/layout.html
+@@ -53,6 +53,11 @@
+             <span th:text="#{vets}">Veterinarians</span>
+           </li>
+ 
++          <li th:replace="~{::menuItem ('/pets/overdue','overduePets','overdue pets','clock',#{overduePets})}">
++            <span class="fa fa-clock" aria-hidden="true"></span>
++            <span th:text="#{overduePets}">Overdue pets</span>
++          </li>
++
+           <li
+             th:replace="~{::menuItem ('/oups','error','trigger a RuntimeException to see how it is handled','exclamation-triangle',#{error})}">
+             <span class="fa exclamation-triangle" aria-hidden="true"></span>
+diff --git a/src/main/resources/templates/pets/overduePets.html b/src/main/resources/templates/pets/overduePets.html
+new file mode 100644
+index 0000000..f7db8ff
+--- /dev/null
++++ b/src/main/resources/templates/pets/overduePets.html
+@@ -0,0 +1,29 @@
++<!DOCTYPE html>
++
++<html xmlns:th="https://www.thymeleaf.org"
++  th:replace="~{fragments/layout :: layout (~{::body},'overduePets')}">
++
++<body>
++
++  <h2 th:text="#{overduePets}">Overdue pets</h2>
++
++  <table id="overduePets" class="table table-striped">
++    <thead>
++      <tr>
++        <th th:text="#{name}">Name</th>
++        <th th:text="#{type}">Type</th>
++        <th th:text="#{owner}">Owner</th>
++      </tr>
++    </thead>
++    <tbody>
++      <tr th:each="pet : ${overduePets}">
++        <td th:text="${pet.petName}"></td>
++        <td th:text="${pet.petType}"></td>
++        <td><a th:href="@{/owners/{id}(id=${pet.ownerId})}" th:text="${pet.ownerFullName}"></a></td>
++      </tr>
++    </tbody>
++  </table>
++
++</body>
++
++</html>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OverduePetControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OverduePetControllerTests.java
+new file mode 100644
+index 0000000..899333a
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OverduePetControllerTests.java
+@@ -0,0 +1,68 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++import static org.mockito.BDDMockito.given;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
++
++import java.time.LocalDate;
++import java.util.List;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.test.context.aot.DisabledInAotMode;
++import org.springframework.test.context.bean.override.mockito.MockitoBean;
++import org.springframework.test.web.servlet.MockMvc;
++
++import org.junit.jupiter.api.condition.DisabledInNativeImage;
++
++/**
++ * Test class for {@link OverduePetController}
++ */
++@WebMvcTest(OverduePetController.class)
++@DisabledInNativeImage
++@DisabledInAotMode
++class OverduePetControllerTests {
++
++	@Autowired
++	private MockMvc mockMvc;
++
++	@MockitoBean
++	private OwnerRepository owners;
++
++	@Test
++	void showOverduePets() throws Exception {
++		List<OverduePet> pets = List.of(new OverduePet("Leo", "cat", 1, "George", "Franklin"),
++				new OverduePet("Basil", "hamster", 6, "Jean", "Coleman"));
++		given(this.owners.findOverduePets(LocalDate.now().minusDays(365))).willReturn(pets);
++
++		mockMvc.perform(get("/pets/overdue"))
++			.andExpect(status().isOk())
++			.andExpect(model().attribute("overduePets", pets))
++			.andExpect(view().name("pets/overduePets"))
++			.andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/owners/1\"")))
++			.andExpect(content().string(org.hamcrest.Matchers.containsString("George Franklin")));
++
++		verify(this.owners).findOverduePets(LocalDate.now().minusDays(365));
++	}
++
++}

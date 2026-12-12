@@ -1,0 +1,418 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OverduePet.java b/src/main/java/org/springframework/samples/petclinic/owner/OverduePet.java
+new file mode 100644
+index 0000000..6b863e1
+--- /dev/null
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OverduePet.java
+@@ -0,0 +1,23 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++/**
++ * Read-only view of a pet that is overdue for a visit, together with its owner.
++ */
++public record OverduePet(Integer ownerId, String ownerFirstName, String ownerLastName, String petName,
++		String typeName) {
++}
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OverduePetController.java b/src/main/java/org/springframework/samples/petclinic/owner/OverduePetController.java
+new file mode 100644
+index 0000000..b35e733
+--- /dev/null
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OverduePetController.java
+@@ -0,0 +1,45 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++
++import org.springframework.stereotype.Controller;
++import org.springframework.ui.Model;
++import org.springframework.web.bind.annotation.GetMapping;
++
++/**
++ * Lists the pets that have not had a visit in the last 365 days.
++ */
++@Controller
++class OverduePetController {
++
++	private static final int OVERDUE_AFTER_DAYS = 365;
++
++	private final OwnerRepository owners;
++
++	public OverduePetController(OwnerRepository owners) {
++		this.owners = owners;
++	}
++
++	@GetMapping("/pets/overdue")
++	public String showOverduePets(Model model) {
++		LocalDate today = LocalDate.now();
++		model.addAttribute("overduePets", this.owners.findOverduePets(today.minusDays(OVERDUE_AFTER_DAYS), today));
++		return "pets/overduePets";
++	}
++
++}
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java b/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java
+index d2b3dde..84f698e 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java
+@@ -15,11 +15,15 @@
+  */
+ package org.springframework.samples.petclinic.owner;
+ 
++import java.time.LocalDate;
++import java.util.List;
+ import java.util.Optional;
+ 
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.Pageable;
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
+ 
+ /**
+  * Repository class for <code>Owner</code> domain objects. All method names are compliant
+@@ -59,4 +63,25 @@ public interface OwnerRepository extends JpaRepository<Owner, Integer> {
+ 	 */
+ 	Optional<Owner> findById(Integer id);
+ 
++	/**
++	 * Retrieve the pets that have no visit dated between the two given dates, both
++	 * inclusive. This covers pets that have never had a visit. Visits dated after
++	 * {@code today} are booked but have not happened, so they are ignored.
++	 * @param since the earliest visit date that still counts as recent
++	 * @param today the latest visit date that counts as having happened
++	 * @return the overdue pets, sorted by owner last name and then pet name
++	 */
++	@Query("""
++			select new org.springframework.samples.petclinic.owner.OverduePet(
++				o.id, o.firstName, o.lastName, p.name, t.name)
++			from Owner o
++			join o.pets p
++			left join p.type t
++			where not exists (
++				select v.id from Pet recent join recent.visits v
++				where recent = p and v.date between :since and :today)
++			order by o.lastName, p.name
++			""")
++	List<OverduePet> findOverduePets(@Param("since") LocalDate since, @Param("today") LocalDate today);
++
+ }
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..427463e 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -50,3 +50,5 @@ petsAndVisits=Pets and Visits
+ error.404=The requested page was not found.
+ error.500=An internal server error occurred.
+ error.general=An unexpected error occurred.
++overduePets=Overdue pets
++noOverduePets=No pets are overdue.
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..3ff143d 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -50,3 +50,5 @@ petsAndVisits=Haustiere und Besuche
+ error.404=Die angeforderte Seite wurde nicht gefunden.
+ error.500=Ein interner Serverfehler ist aufgetreten.
+ error.general=Ein unerwarteter Fehler ist aufgetreten.
++overduePets=Überfällige Haustiere
++noOverduePets=Keine Haustiere sind überfällig.
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..f46516c 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -50,3 +50,5 @@ petsAndVisits=Mascotas y visitas
+ error.404=La página solicitada no fue encontrada.
+ error.500=Ocurrió un error interno del servidor.
+ error.general=Ocurrió un error inesperado.
++overduePets=Mascotas atrasadas
++noOverduePets=No hay mascotas atrasadas.
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..6bf3300 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -50,3 +50,5 @@ petsAndVisits=حیوانات و ویزیت‌ها
+ error.404=صفحه درخواستی پیدا نشد.
+ error.500=خطای داخلی سرور رخ داد.
+ error.general=خطای غیرمنتظره‌ای رخ داد.
++overduePets=حیوانات با ویزیت عقب‌افتاده
++noOverduePets=هیچ حیوانی ویزیت عقب‌افتاده ندارد.
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..bb7d9a0 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -52,3 +52,5 @@ petsAndVisits=\u092A\u093E\u0932\u0924\u0942 \u0914\u0930 \u092F\u093E\u0924\u09
+ error.404=\u0905\u0928\u0941\u0930\u094B\u0927\u093F\u0924 \u092A\u0943\u0937\u094D\u0920 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964
+ error.500=\u090F\u0915 \u0906\u0902\u0924\u0930\u093F\u0915 \u0938\u0930\u094D\u0935\u0930 \u0924\u094D\u0930\u0941\u091F\u093F \u0939\u0941\u0906\u0964
+ error.general=\u090F\u0915 \u0905\u092A\u094D\u0930\u0924\u094D\u092F\u093E\u0936\u093F\u0924 \u0924\u094D\u0930\u0941\u091F\u093F \u0939\u0941\u0906\u0964
++overduePets=\u0905\u0924\u093F\u0926\u0947\u092F \u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
++noOverduePets=\u0915\u094B\u0908 \u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930 \u0905\u0924\u093F\u0926\u0947\u092F \u0928\u0939\u0940\u0902 \u0939\u0948\u0964
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..daeb46a 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -52,3 +52,5 @@ petsAndVisits=ペットと診察
+ error.404=リクエストされたページが見つかりませんでした。
+ error.500=サーバー内部エラーが発生しました。
+ error.general=予期しないエラーが発生しました。
++overduePets=受診期限切れのペット
++noOverduePets=受診期限切れのペットはいません。
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..9314f56 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -50,3 +50,5 @@ petsAndVisits=반려동물 및 방문
+ error.404=요청하신 페이지를 찾을 수 없습니다.
+ error.500=서버 내부 오류가 발생했습니다.
+ error.general=알 수 없는 오류가 발생했습니다.
++overduePets=방문 기한이 지난 반려동물
++noOverduePets=방문 기한이 지난 반려동물이 없습니다.
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..6679597 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -50,3 +50,5 @@ petsAndVisits=Animais e visitas
+ error.404=A página solicitada não foi encontrada.
+ error.500=Ocorreu um erro interno no servidor.
+ error.general=Ocorreu um erro inesperado.
++overduePets=Animais em atraso
++noOverduePets=Não há animais em atraso.
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..3b6f0fe 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -50,3 +50,5 @@ petsAndVisits=Питомцы и визиты
+ error.404=Запрашиваемая страница не найдена.
+ error.500=Произошла внутренняя ошибка сервера.
+ error.general=Произошла непредвиденная ошибка.
++overduePets=Просроченные питомцы
++noOverduePets=Нет просроченных питомцев.
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..b0834e3 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -50,3 +50,5 @@ petsAndVisits=Evcil Hayvanlar ve Ziyaretler
+ error.404=İstenen sayfa bulunamadı.
+ error.500=Sunucuda dahili bir hata oluştu.
+ error.general=Beklenmeyen bir hata oluştu.
++overduePets=Gecikmiş Evcil Hayvanlar
++noOverduePets=Gecikmiş evcil hayvan yok.
+diff --git a/src/main/resources/templates/fragments/layout.html b/src/main/resources/templates/fragments/layout.html
+index 7c5cd0d..3d23e20 100644
+--- a/src/main/resources/templates/fragments/layout.html
++++ b/src/main/resources/templates/fragments/layout.html
+@@ -53,6 +53,11 @@
+             <span th:text="#{vets}">Veterinarians</span>
+           </li>
+ 
++          <li th:replace="~{::menuItem ('/pets/overdue','overdue','overdue pets','clock-o',#{overduePets})}">
++            <span class="fa fa-clock-o" aria-hidden="true"></span>
++            <span th:text="#{overduePets}">Overdue pets</span>
++          </li>
++
+           <li
+             th:replace="~{::menuItem ('/oups','error','trigger a RuntimeException to see how it is handled','exclamation-triangle',#{error})}">
+             <span class="fa exclamation-triangle" aria-hidden="true"></span>
+diff --git a/src/main/resources/templates/pets/overduePets.html b/src/main/resources/templates/pets/overduePets.html
+new file mode 100644
+index 0000000..8a9d041
+--- /dev/null
++++ b/src/main/resources/templates/pets/overduePets.html
+@@ -0,0 +1,33 @@
++<!DOCTYPE html>
++
++<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'overdue')}">
++
++<body>
++
++  <h2 th:text="#{overduePets}">Overdue pets</h2>
++
++  <p th:if="${#lists.isEmpty(overduePets)}" th:text="#{noOverduePets}">No pets are overdue.</p>
++
++  <table id="overduePets" class="table table-striped" th:unless="${#lists.isEmpty(overduePets)}">
++    <thead>
++      <tr>
++        <th th:text="#{name}">Name</th>
++        <th th:text="#{type}">Type</th>
++        <th th:text="#{owner}">Owner</th>
++      </tr>
++    </thead>
++    <tbody>
++      <tr th:each="pet : ${overduePets}">
++        <td th:text="${pet.petName}"></td>
++        <td th:text="${pet.typeName}"></td>
++        <td>
++          <a th:href="@{/owners/{ownerId}(ownerId=${pet.ownerId})}"
++            th:text="${pet.ownerFirstName + ' ' + pet.ownerLastName}"></a>
++        </td>
++      </tr>
++    </tbody>
++  </table>
++
++</body>
++
++</html>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OverduePetControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OverduePetControllerTests.java
+new file mode 100644
+index 0000000..25f77e2
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OverduePetControllerTests.java
+@@ -0,0 +1,85 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.springframework.samples.petclinic.owner;
++
++import static org.hamcrest.Matchers.containsString;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.argThat;
++import static org.mockito.BDDMockito.given;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
++
++import java.time.LocalDate;
++import java.util.List;
++
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.DisabledInNativeImage;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.test.context.aot.DisabledInAotMode;
++import org.springframework.test.context.bean.override.mockito.MockitoBean;
++import org.springframework.test.web.servlet.MockMvc;
++
++/**
++ * Test class for {@link OverduePetController}
++ */
++@WebMvcTest(OverduePetController.class)
++@DisabledInNativeImage
++@DisabledInAotMode
++class OverduePetControllerTests {
++
++	@Autowired
++	private MockMvc mockMvc;
++
++	@MockitoBean
++	private OwnerRepository owners;
++
++	@Test
++	void showOverduePets() throws Exception {
++		OverduePet pet = new OverduePet(1, "George", "Franklin", "Leo", "cat");
++		given(this.owners.findOverduePets(any(), any())).willReturn(List.of(pet));
++
++		LocalDate before = LocalDate.now();
++		mockMvc.perform(get("/pets/overdue"))
++			.andExpect(status().isOk())
++			.andExpect(view().name("pets/overduePets"))
++			.andExpect(model().attribute("overduePets", List.of(pet)))
++			.andExpect(content().string(containsString("Leo")))
++			.andExpect(content().string(containsString("cat")))
++			.andExpect(content().string(containsString("href=\"/owners/1\"")))
++			.andExpect(content().string(containsString("George Franklin")));
++		LocalDate after = LocalDate.now();
++
++		verify(this.owners).findOverduePets(
++				argThat(since -> !since.isBefore(before.minusDays(365)) && !since.isAfter(after.minusDays(365))),
++				argThat(today -> !today.isBefore(before) && !today.isAfter(after)));
++	}
++
++	@Test
++	void showMessageWhenNoPetsAreOverdue() throws Exception {
++		given(this.owners.findOverduePets(any(), any())).willReturn(List.of());
++
++		mockMvc.perform(get("/pets/overdue"))
++			.andExpect(status().isOk())
++			.andExpect(content().string(containsString("No pets are overdue.")));
++	}
++
++}
+diff --git a/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java b/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
+index 96f90df..37d0689 100644
+--- a/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
+@@ -31,6 +31,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
+ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.Pageable;
++import org.springframework.samples.petclinic.owner.OverduePet;
+ import org.springframework.samples.petclinic.owner.Owner;
+ import org.springframework.samples.petclinic.owner.OwnerRepository;
+ import org.springframework.samples.petclinic.owner.Pet;
+@@ -95,6 +96,33 @@ class ClinicServiceTests {
+ 		assertThat(owners).isEmpty();
+ 	}
+ 
++	@Test
++	@Transactional
++	void shouldFindOverduePets() {
++		LocalDate today = LocalDate.now();
++		LocalDate since = today.minusDays(365);
++		// Owner 6 (Coleman) has two pets, Max and Samantha, with only old visits
++		Owner owner = this.owners.findById(6).orElseThrow();
++		addVisit(owner.getPet("Max"), since);
++		addVisit(owner.getPet("Samantha"), since.minusDays(1));
++		addVisit(owner.getPet("Samantha"), today.plusDays(1));
++		this.owners.saveAndFlush(owner);
++
++		assertThat(this.owners.findOverduePets(since, today)).filteredOn(pet -> pet.ownerLastName().equals("Coleman"))
++			.extracting(OverduePet::petName)
++			.containsExactly("Samantha");
++		// George Franklin's cat Leo has never had a visit
++		assertThat(this.owners.findOverduePets(since, today))
++			.contains(new OverduePet(1, "George", "Franklin", "Leo", "cat"));
++	}
++
++	private void addVisit(Pet pet, LocalDate date) {
++		Visit visit = new Visit();
++		visit.setDate(date);
++		visit.setDescription("checkup");
++		pet.addVisit(visit);
++	}
++
+ 	@Test
+ 	void shouldFindSingleOwnerWithPet() {
+ 		Optional<Owner> optionalOwner = this.owners.findById(1);
