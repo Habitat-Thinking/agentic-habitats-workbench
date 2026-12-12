@@ -1,0 +1,352 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OverduePetsController.java b/src/main/java/org/springframework/samples/petclinic/owner/OverduePetsController.java
+new file mode 100644
+index 0000000..e2094d7
+--- /dev/null
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OverduePetsController.java
+@@ -0,0 +1,83 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++import java.util.Objects;
++import java.util.Optional;
++
++import org.springframework.stereotype.Controller;
++import org.springframework.ui.Model;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.RequestParam;
++
++/**
++ * Lists pets that have not been seen by the clinic for a given number of months.
++ */
++@Controller
++class OverduePetsController {
++
++	private static final int DEFAULT_MONTHS = 12;
++
++	private final OwnerRepository owners;
++
++	OverduePetsController(OwnerRepository owners) {
++		this.owners = owners;
++	}
++
++	/**
++	 * A pet that is due a check-up, with its owner and last visit date (null if never
++	 * seen).
++	 */
++	record OverduePet(Owner owner, Pet pet, LocalDate lastVisit) {
++	}
++
++	@GetMapping("/pets/overdue")
++	String overduePets(@RequestParam(defaultValue = "" + DEFAULT_MONTHS) int months, Model model) {
++		int safeMonths = Math.max(1, months);
++		model.addAttribute("months", safeMonths);
++		model.addAttribute("overduePets", findOverdue(this.owners.findAll(), LocalDate.now(), safeMonths));
++		return "pets/overduePets";
++	}
++
++	/**
++	 * Pets with no visit on or after the cutoff are overdue. Future-dated (scheduled)
++	 * visits count as the pet being seen. Pets never seen are listed first, then the
++	 * longest-unseen.
++	 */
++	static List<OverduePet> findOverdue(List<Owner> owners, LocalDate today, int months) {
++		LocalDate cutoff = today.minusMonths(months);
++		List<OverduePet> result = new ArrayList<>();
++		for (Owner owner : owners) {
++			for (Pet pet : owner.getPets()) {
++				Optional<LocalDate> last = pet.getVisits()
++					.stream()
++					.map(Visit::getDate)
++					.filter(Objects::nonNull)
++					.max(Comparator.naturalOrder());
++				if (last.isEmpty() || last.get().isBefore(cutoff)) {
++					result.add(new OverduePet(owner, pet, last.orElse(null)));
++				}
++			}
++		}
++		result.sort(Comparator.comparing(OverduePet::lastVisit, Comparator.nullsFirst(Comparator.naturalOrder())));
++		return result;
++	}
++
++}
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..d296027 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -50,3 +50,9 @@ petsAndVisits=Pets and Visits
+ error.404=The requested page was not found.
+ error.500=An internal server error occurred.
+ error.general=An unexpected error occurred.
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..1cf68d5 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -50,3 +50,9 @@ petsAndVisits=Haustiere und Besuche
+ error.404=Die angeforderte Seite wurde nicht gefunden.
+ error.500=Ein interner Serverfehler ist aufgetreten.
+ error.general=Ein unerwarteter Fehler ist aufgetreten.
++overduePets=Lange nicht gesehene Haustiere
++notSeenForMonths=Seit mindestens (Monate) nicht gesehen
++filter=Filtern
++noOverduePets=Alle Haustiere wurden k\u00fcrzlich gesehen.
++lastVisit=Letzter Besuch
++never=Nie
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..7de1dbc 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -50,3 +50,9 @@ petsAndVisits=Mascotas y visitas
+ error.404=La página solicitada no fue encontrada.
+ error.500=Ocurrió un error interno del servidor.
+ error.general=Ocurrió un error inesperado.
++overduePets=Mascotas sin visitas recientes
++notSeenForMonths=Sin visitas durante al menos (meses)
++filter=Filtrar
++noOverduePets=Todas las mascotas han sido vistas recientemente.
++lastVisit=\u00daltima visita
++never=Nunca
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..bdc90d1 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -50,3 +50,9 @@ petsAndVisits=حیوانات و ویزیت‌ها
+ error.404=صفحه درخواستی پیدا نشد.
+ error.500=خطای داخلی سرور رخ داد.
+ error.general=خطای غیرمنتظره‌ای رخ داد.
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..2903596 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -52,3 +52,9 @@ petsAndVisits=\u092A\u093E\u0932\u0924\u0942 \u0914\u0930 \u092F\u093E\u0924\u09
+ error.404=\u0905\u0928\u0941\u0930\u094B\u0927\u093F\u0924 \u092A\u0943\u0937\u094D\u0920 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964
+ error.500=\u090F\u0915 \u0906\u0902\u0924\u0930\u093F\u0915 \u0938\u0930\u094D\u0935\u0930 \u0924\u094D\u0930\u0941\u091F\u093F \u0939\u0941\u0906\u0964
+ error.general=\u090F\u0915 \u0905\u092A\u094D\u0930\u0924\u094D\u092F\u093E\u0936\u093F\u0924 \u0924\u094D\u0930\u0941\u091F\u093F \u0939\u0941\u0906\u0964
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..e7c01cd 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -52,3 +52,9 @@ petsAndVisits=ペットと診察
+ error.404=リクエストされたページが見つかりませんでした。
+ error.500=サーバー内部エラーが発生しました。
+ error.general=予期しないエラーが発生しました。
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..bae954f 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -50,3 +50,9 @@ petsAndVisits=반려동물 및 방문
+ error.404=요청하신 페이지를 찾을 수 없습니다.
+ error.500=서버 내부 오류가 발생했습니다.
+ error.general=알 수 없는 오류가 발생했습니다.
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..dec6c42 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -50,3 +50,9 @@ petsAndVisits=Animais e visitas
+ error.404=A página solicitada não foi encontrada.
+ error.500=Ocorreu um erro interno no servidor.
+ error.general=Ocorreu um erro inesperado.
++overduePets=Pets sem visitas recentes
++notSeenForMonths=Sem visitas h\u00e1 pelo menos (meses)
++filter=Filtrar
++noOverduePets=Todos os pets foram vistos recentemente.
++lastVisit=\u00daltima visita
++never=Nunca
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..07fec8b 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -50,3 +50,9 @@ petsAndVisits=Питомцы и визиты
+ error.404=Запрашиваемая страница не найдена.
+ error.500=Произошла внутренняя ошибка сервера.
+ error.general=Произошла непредвиденная ошибка.
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..db92a44 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -50,3 +50,9 @@ petsAndVisits=Evcil Hayvanlar ve Ziyaretler
+ error.404=İstenen sayfa bulunamadı.
+ error.500=Sunucuda dahili bir hata oluştu.
+ error.general=Beklenmeyen bir hata oluştu.
++overduePets=Pets not seen recently
++notSeenForMonths=Not seen for at least (months)
++filter=Filter
++noOverduePets=All pets have been seen recently.
++lastVisit=Last visit
++never=Never
+diff --git a/src/main/resources/templates/fragments/layout.html b/src/main/resources/templates/fragments/layout.html
+index 7c5cd0d..2c882b9 100644
+--- a/src/main/resources/templates/fragments/layout.html
++++ b/src/main/resources/templates/fragments/layout.html
+@@ -53,6 +53,11 @@
+             <span th:text="#{vets}">Veterinarians</span>
+           </li>
+ 
++          <li th:replace="~{::menuItem ('/pets/overdue','overdue','pets not seen recently','clock',#{overduePets})}">
++            <span class="fa fa-clock" aria-hidden="true"></span>
++            <span th:text="#{overduePets}">Pets not seen recently</span>
++          </li>
++
+           <li
+             th:replace="~{::menuItem ('/oups','error','trigger a RuntimeException to see how it is handled','exclamation-triangle',#{error})}">
+             <span class="fa exclamation-triangle" aria-hidden="true"></span>
+diff --git a/src/main/resources/templates/pets/overduePets.html b/src/main/resources/templates/pets/overduePets.html
+new file mode 100644
+index 0000000..0c6ba80
+--- /dev/null
++++ b/src/main/resources/templates/pets/overduePets.html
+@@ -0,0 +1,40 @@
++<!DOCTYPE html>
++
++<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'overdue')}">
++
++<body>
++
++  <h2 th:text="#{overduePets}">Pets not seen recently</h2>
++
++  <form th:action="@{/pets/overdue}" method="get" class="form-inline">
++    <label for="months" th:text="#{notSeenForMonths}">Not seen for at least (months)</label>
++    <input type="number" min="1" id="months" name="months" th:value="${months}" class="form-control" />
++    <button type="submit" class="btn btn-primary" th:text="#{filter}">Filter</button>
++  </form>
++
++  <p th:if="${overduePets.isEmpty()}" th:text="#{noOverduePets}">No pets found.</p>
++
++  <table id="overduePets" class="table table-striped" th:unless="${overduePets.isEmpty()}">
++    <thead>
++      <tr>
++        <th th:text="#{pet}">Pet</th>
++        <th th:text="#{owner}">Owner</th>
++        <th th:text="#{telephone}">Telephone</th>
++        <th th:text="#{lastVisit}">Last visit</th>
++      </tr>
++    </thead>
++    <tbody>
++      <tr th:each="item : ${overduePets}">
++        <td th:text="${item.pet.name}"></td>
++        <td>
++          <a th:href="@{/owners/__${item.owner.id}__}"
++            th:text="${item.owner.firstName + ' ' + item.owner.lastName}"></a>
++        </td>
++        <td th:text="${item.owner.telephone}"></td>
++        <td th:text="${item.lastVisit != null} ? ${#temporals.format(item.lastVisit, 'yyyy-MM-dd')} : #{never}"></td>
++      </tr>
++    </tbody>
++  </table>
++</body>
++
++</html>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OverduePetsControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OverduePetsControllerTests.java
+new file mode 100644
+index 0000000..d6e1d00
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OverduePetsControllerTests.java
+@@ -0,0 +1,55 @@
++/*
++ * Copyright 2012-2025 the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      https://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.springframework.samples.petclinic.owner;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import java.time.LocalDate;
++import java.util.List;
++
++import org.junit.jupiter.api.Test;
++
++class OverduePetsControllerTests {
++
++	private static final LocalDate TODAY = LocalDate.of(2025, 6, 15);
++
++	private static Pet pet(String name, LocalDate... visitDates) {
++		Pet pet = new Pet();
++		pet.setName(name);
++		for (LocalDate date : visitDates) {
++			Visit visit = new Visit();
++			visit.setDate(date);
++			pet.addVisit(visit);
++		}
++		return pet;
++	}
++
++	@Test
++	void listsNeverSeenAndStalePetsOldestFirstAndSkipsRecentOnes() {
++		Owner owner = new Owner();
++		owner.addPet(pet("recent", TODAY.minusMonths(2)));
++		owner.addPet(pet("stale", TODAY.minusYears(3), TODAY.minusMonths(14)));
++		owner.addPet(pet("never"));
++		owner.addPet(pet("scheduled", TODAY.minusYears(5), TODAY.plusDays(3)));
++		owner.addPet(pet("boundary", TODAY.minusMonths(12)));
++
++		List<OverduePetsController.OverduePet> result = OverduePetsController.findOverdue(List.of(owner), TODAY, 12);
++
++		assertThat(result).extracting(o -> o.pet().getName()).containsExactly("never", "stale");
++		assertThat(result.get(1).lastVisit()).isEqualTo(TODAY.minusMonths(14));
++	}
++
++}

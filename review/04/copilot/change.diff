@@ -1,0 +1,538 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..033be51 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -61,8 +61,8 @@ public class Owner extends Person {
+ 
+ 	@Column
+ 	@NotBlank
+-	@Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
+-	private String telephone;
++	@Pattern(regexp = "\\d{10}", message = "{phoneNumber.invalid}")
++	private String phoneNumber;
+ 
+ 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+ 	@JoinColumn(name = "owner_id")
+@@ -85,12 +85,12 @@ public class Owner extends Person {
+ 		this.city = city;
+ 	}
+ 
+-	public String getTelephone() {
+-		return this.telephone;
++	public String getPhoneNumber() {
++		return this.phoneNumber;
+ 	}
+ 
+-	public void setTelephone(String telephone) {
+-		this.telephone = telephone;
++	public void setPhoneNumber(String phoneNumber) {
++		this.phoneNumber = phoneNumber;
+ 	}
+ 
+ 	public List<Pet> getPets() {
+@@ -164,7 +164,7 @@ public class Owner extends Person {
+ 			.append("firstName", this.getFirstName())
+ 			.append("address", this.address)
+ 			.append("city", this.city)
+-			.append("telephone", this.telephone)
++			.append("phoneNumber", this.phoneNumber)
+ 			.toString();
+ 	}
+ 
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java b/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
+index 7bf660f..39a7a1b 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
+@@ -58,7 +58,7 @@ class OwnerController {
+ 
+ 	@InitBinder
+ 	public void setAllowedFields(WebDataBinder dataBinder) {
+-		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone");
++		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "phoneNumber");
+ 	}
+ 
+ 	@ModelAttribute("owner")
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/PetController.java b/src/main/java/org/springframework/samples/petclinic/owner/PetController.java
+index 228727c..9740590 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/PetController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/PetController.java
+@@ -88,7 +88,7 @@ class PetController {
+ 
+ 	@InitBinder("owner")
+ 	public void initOwnerBinder(WebDataBinder dataBinder) {
+-		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone");
++		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "phoneNumber");
+ 	}
+ 
+ 	@InitBinder("pet")
+diff --git a/src/main/resources/db/h2/schema.sql b/src/main/resources/db/h2/schema.sql
+index f53b168..d55d15f 100644
+--- a/src/main/resources/db/h2/schema.sql
++++ b/src/main/resources/db/h2/schema.sql
+@@ -39,7 +39,7 @@ CREATE TABLE owners (
+   last_name  VARCHAR_IGNORECASE(30),
+   address    VARCHAR(255),
+   city       VARCHAR(80),
+-  telephone  VARCHAR(20)
++  phone_number VARCHAR(20)
+ );
+ CREATE INDEX owners_last_name ON owners (last_name);
+ 
+diff --git a/src/main/resources/db/mysql/schema.sql b/src/main/resources/db/mysql/schema.sql
+index ed53056..56a2882 100644
+--- a/src/main/resources/db/mysql/schema.sql
++++ b/src/main/resources/db/mysql/schema.sql
+@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS owners (
+   last_name VARCHAR(30),
+   address VARCHAR(255),
+   city VARCHAR(80),
+-  telephone VARCHAR(20),
++  phone_number VARCHAR(20),
+   INDEX(last_name)
+ ) engine=InnoDB;
+ 
+diff --git a/src/main/resources/db/postgres/data.sql b/src/main/resources/db/postgres/data.sql
+index 5b53366..efb46e3 100644
+--- a/src/main/resources/db/postgres/data.sql
++++ b/src/main/resources/db/postgres/data.sql
+@@ -22,16 +22,16 @@ INSERT INTO types (name) SELECT 'snake' WHERE NOT EXISTS (SELECT * FROM types WH
+ INSERT INTO types (name) SELECT 'bird' WHERE NOT EXISTS (SELECT * FROM types WHERE name='bird');
+ INSERT INTO types (name) SELECT 'hamster' WHERE NOT EXISTS (SELECT * FROM types WHERE name='hamster');
+ 
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=1);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=2);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=3);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=4);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=5);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=6);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=7);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=8);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=9);
+-INSERT INTO owners (first_name, last_name, address, city, telephone) SELECT 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=10);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=1);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=2);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=3);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=4);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=5);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=6);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=7);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=8);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=9);
++INSERT INTO owners (first_name, last_name, address, city, phone_number) SELECT 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487' WHERE NOT EXISTS (SELECT * FROM owners WHERE id=10);
+ 
+ INSERT INTO pets (name, birth_date, type_id, owner_id) SELECT 'Leo', '2000-09-07', 1, 1 WHERE NOT EXISTS (SELECT * FROM pets WHERE id=1);
+ INSERT INTO pets (name, birth_date, type_id, owner_id) SELECT 'Basil', '2002-08-06', 6, 2 WHERE NOT EXISTS (SELECT * FROM pets WHERE id=2);
+diff --git a/src/main/resources/db/postgres/schema.sql b/src/main/resources/db/postgres/schema.sql
+index 05b450d..183bde9 100644
+--- a/src/main/resources/db/postgres/schema.sql
++++ b/src/main/resources/db/postgres/schema.sql
+@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS owners (
+   last_name  TEXT,
+   address    TEXT,
+   city       TEXT,
+-  telephone  TEXT
++  phone_number TEXT
+ );
+ CREATE INDEX IF NOT EXISTS idx_owners_last_name ON owners (last_name);
+ 
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..b33c6ea 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -12,7 +12,7 @@ firstName=First Name
+ lastName=Last Name
+ address=Address
+ city=City
+-telephone=Telephone
++phoneNumber=Phone Number
+ owners=Owners
+ addOwner=Add Owner
+ findOwner=Find Owner
+@@ -31,7 +31,7 @@ somethingHappened=Something happened...
+ pets=Pets
+ home=Home
+ error=Error
+-telephone.invalid=Telephone must be a 10-digit number
++phoneNumber.invalid=Phone number must be a 10-digit number
+ layoutTitle=PetClinic :: a Spring Framework demonstration
+ pet=Pet
+ birthDate=Birth Date
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..b431c35 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -12,7 +12,7 @@ firstName=Vorname
+ lastName=Nachname
+ address=Adresse
+ city=Stadt
+-telephone=Telefon
++phoneNumber=Telefon
+ owners=Besitzer
+ addOwner=Besitzer hinzufügen
+ findOwner=Besitzer finden
+@@ -31,7 +31,7 @@ somethingHappened=Etwas ist passiert...
+ pets=Haustiere
+ home=Startseite
+ error=Fehler
+-telephone.invalid=Telefonnummer muss aus 10 Ziffern bestehen
++phoneNumber.invalid=Telefonnummer muss aus 10 Ziffern bestehen
+ layoutTitle=PetClinic :: eine Demonstration des Spring Frameworks
+ pet=Haustier
+ birthDate=Geburtsdatum
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..afedce3 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -12,7 +12,7 @@ firstName=Nombre
+ lastName=Apellido
+ address=Dirección
+ city=Ciudad
+-telephone=Teléfono
++phoneNumber=Teléfono
+ owners=Propietarios
+ addOwner=Añadir propietario
+ findOwner=Buscar propietario
+@@ -31,7 +31,7 @@ somethingHappened=Algo pasó...
+ pets=Mascotas
+ home=Inicio
+ error=Error
+-telephone.invalid=El número de teléfono debe tener 10 dígitos
++phoneNumber.invalid=El número de teléfono debe tener 10 dígitos
+ layoutTitle=PetClinic :: una demostración de Spring Framework
+ pet=Mascota
+ birthDate=Fecha de nacimiento
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..d516161 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -12,7 +12,7 @@ firstName=نام
+ lastName=نام خانوادگی
+ address=آدرس
+ city=شهر
+-telephone=تلفن
++phoneNumber=تلفن
+ owners=مالکان
+ addOwner=افزودن مالک
+ findOwner=یافتن مالک
+@@ -31,7 +31,7 @@ somethingHappened=مشکلی پیش آمد...
+ pets=حیوانات خانگی
+ home=خانه
+ error=خطا
+-telephone.invalid=شماره تلفن باید ۱۰ رقمی باشد
++phoneNumber.invalid=شماره تلفن باید ۱۰ رقمی باشد
+ layoutTitle=PetClinic :: یک نمایش از Spring Framework
+ pet=حیوان خانگی
+ birthDate=تاریخ تولد
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..942a05e 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -14,7 +14,7 @@ firstName=\u092A\u0939\u0932\u093E \u0928\u093E\u092E
+ lastName=\u0905\u0902\u0924\u093F\u092E \u0928\u093E\u092E
+ address=\u092A\u0924\u093E
+ city=\u0936\u0939\u0930
+-telephone=\u091F\u0947\u0932\u0940\u092B\u094B\u0928
++phoneNumber=\u091F\u0947\u0932\u0940\u092B\u094B\u0928
+ owners=\u092E\u093E\u0932\u093F\u0915
+ addOwner=\u092E\u093E\u0932\u093F\u0915 \u091C\u094B\u0921\u093C\u0947\u0902
+ findOwner=\u092E\u093E\u0932\u093F\u0915 \u0916\u094B\u091C\u0947\u0902
+@@ -33,7 +33,7 @@ somethingHappened=\u0915\u0941\u091B \u0939\u0941\u0906...
+ pets=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ home=\u0918\u0930
+ error=\u0924\u094D\u0930\u0941\u091F\u093F
+-telephone.invalid=\u091F\u0947\u0932\u0940\u092B\u094B\u0928 \u090F\u0915 10-\u0905\u0902\u0915\u094B\u0902 \u0915\u0940 \u0938\u0902\u0916\u094D\u092F\u093E \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
++phoneNumber.invalid=\u091F\u0947\u0932\u0940\u092B\u094B\u0928 \u090F\u0915 10-\u0905\u0902\u0915\u094B\u0902 \u0915\u0940 \u0938\u0902\u0916\u094D\u092F\u093E \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
+ layoutTitle=PetClinic :: \u090F\u0915 \u0938\u094D\u092A\u094D\u0930\u093F\u0902\u0917 \u092B\u094D\u0930\u0947\u092E\u0935\u0930\u094D\u0915 \u092A\u094D\u0930\u0926\u0930\u094D\u0936\u0928
+ pet=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ birthDate=\u091C\u0928\u094D\u092E \u0924\u093F\u0925\u093F
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..993850c 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -14,7 +14,7 @@ firstName=名
+ lastName=姓
+ address=住所
+ city=市区町村
+-telephone=電話番号
++phoneNumber=電話番号
+ owners=オーナー一覧
+ addOwner=オーナーを追加
+ findOwner=オーナーを検索
+@@ -33,7 +33,7 @@ somethingHappened=問題が発生しました...
+ pets=ペット
+ home=ホーム
+ error=エラー
+-telephone.invalid=電話番号は10桁の数字で入力してください
++phoneNumber.invalid=電話番号は10桁の数字で入力してください
+ layoutTitle=PetClinic :: Spring Framework デモ
+ pet=ペット
+ birthDate=生年月日
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..45e0ade 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -12,7 +12,7 @@ firstName=이름
+ lastName=성
+ address=주소
+ city=도시
+-telephone=전화번호
++phoneNumber=전화번호
+ owners=소유자 목록
+ addOwner=소유자 추가
+ findOwner=소유자 찾기
+@@ -31,7 +31,7 @@ somethingHappened=문제가 발생했습니다...
+ pets=반려동물
+ home=홈
+ error=오류
+-telephone.invalid=전화번호는 10자리 숫자여야 합니다
++phoneNumber.invalid=전화번호는 10자리 숫자여야 합니다
+ layoutTitle=PetClinic :: Spring Framework 데모
+ pet=반려동물
+ birthDate=생년월일
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..e1c9809 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -12,7 +12,7 @@ firstName=Primeiro Nome
+ lastName=Sobrenome
+ address=Endereço
+ city=Cidade
+-telephone=Telefone
++phoneNumber=Telefone
+ owners=Proprietários
+ addOwner=Adicionar proprietário
+ findOwner=Encontrar proprietário
+@@ -31,7 +31,7 @@ somethingHappened=Algo aconteceu...
+ pets=Animais de estimação
+ home=Início
+ error=Erro
+-telephone.invalid=O número de telefone deve conter 10 dígitos
++phoneNumber.invalid=O número de telefone deve conter 10 dígitos
+ layoutTitle=PetClinic :: uma demonstração do Spring Framework
+ pet=Animal de estimação
+ birthDate=Data de nascimento
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..190c2fb 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -12,7 +12,7 @@ firstName=Имя
+ lastName=Фамилия
+ address=Адрес
+ city=Город
+-telephone=Телефон
++phoneNumber=Телефон
+ owners=Владельцы
+ addOwner=Добавить владельца
+ findOwner=Найти владельца
+@@ -31,7 +31,7 @@ somethingHappened=Что-то пошло не так...
+ pets=Питомцы
+ home=Главная
+ error=Ошибка
+-telephone.invalid=Телефон должен содержать 10 цифр
++phoneNumber.invalid=Телефон должен содержать 10 цифр
+ layoutTitle=PetClinic :: демонстрация Spring Framework
+ pet=Питомец
+ birthDate=Дата рождения
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..8250052 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -12,7 +12,7 @@ firstName=Ad
+ lastName=Soyad
+ address=Adres
+ city=Şehir
+-telephone=Telefon
++phoneNumber=Telefon
+ owners=Sahipler
+ addOwner=Sahip Ekle
+ findOwner=Sahip Bul
+@@ -31,7 +31,7 @@ somethingHappened=Bir şey oldu...
+ pets=Evcil Hayvanlar
+ home=Ana Sayfa
+ error=Hata
+-telephone.invalid=Telefon numarası 10 basamaklı olmalıdır
++phoneNumber.invalid=Telefon numarası 10 basamaklı olmalıdır
+ layoutTitle=PetClinic :: bir Spring Framework demosu
+ pet=Evcil Hayvan
+ birthDate=Doğum Tarihi
+diff --git a/src/main/resources/templates/owners/createOrUpdateOwnerForm.html b/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
+index 4cd6e11..c4d3431 100644
+--- a/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
++++ b/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
+@@ -11,7 +11,7 @@
+       <input th:replace="~{fragments/inputField :: input (#{lastName}, 'lastName', 'text')}" />
+       <input th:replace="~{fragments/inputField :: input (#{address}, 'address', 'text')}" />
+       <input th:replace="~{fragments/inputField :: input (#{city}, 'city', 'text')}" />
+-      <input th:replace="~{fragments/inputField :: input (#{telephone}, 'telephone', 'text')}" />
++      <input th:replace="~{fragments/inputField :: input (#{phoneNumber}, 'phoneNumber', 'text')}" />
+     </div>
+     <div class="form-group">
+       <div class="col-sm-offset-2 col-sm-10">
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..28687f3 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -28,8 +28,8 @@
+       <td th:text="*{city}"></td>
+     </tr>
+     <tr>
+-      <th th:text="#{telephone}">Telephone</th>
+-      <td th:text="*{telephone}"></td>
++      <th th:text="#{phoneNumber}">Phone Number</th>
++      <td th:text="*{phoneNumber}"></td>
+     </tr>
+   </table>
+ 
+diff --git a/src/main/resources/templates/owners/ownersList.html b/src/main/resources/templates/owners/ownersList.html
+index 01223c1..16db375 100644
+--- a/src/main/resources/templates/owners/ownersList.html
++++ b/src/main/resources/templates/owners/ownersList.html
+@@ -12,7 +12,7 @@
+         <th th:text="#{name}" style="width: 150px;">Name</th>
+         <th th:text="#{address}" style="width: 200px;">Address</th>
+         <th th:text="#{city}">City</th>
+-        <th th:text="#{telephone}" style="width: 120px">Telephone</th>
++        <th th:text="#{phoneNumber}" style="width: 120px">Phone Number</th>
+         <th th:text="#{pets}">Pets</th>
+       </tr>
+     </thead>
+@@ -23,7 +23,7 @@
+         </td>
+         <td th:text="${owner.address}" />
+         <td th:text="${owner.city}" />
+-        <td th:text="${owner.telephone}" />
++        <td th:text="${owner.phoneNumber}" />
+         <td><span th:text="${#strings.listJoin(owner.pets, ', ')}" /></td>
+       </tr>
+     </tbody>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+index c8ce4f5..fa7f811 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+@@ -77,7 +77,7 @@ class OwnerControllerTests {
+ 		george.setLastName("Franklin");
+ 		george.setAddress("110 W. Liberty St.");
+ 		george.setCity("Madison");
+-		george.setTelephone("6085551023");
++		george.setPhoneNumber("6085551023");
+ 		Pet max = new Pet();
+ 		PetType dog = new PetType();
+ 		dog.setName("dog");
+@@ -118,7 +118,7 @@ class OwnerControllerTests {
+ 				.param("lastName", "Bloggs")
+ 				.param("address", "123 Caramel Street")
+ 				.param("city", "London")
+-				.param("telephone", "1316761638"))
++				.param("phoneNumber", "1316761638"))
+ 			.andExpect(status().is3xxRedirection());
+ 	}
+ 
+@@ -129,7 +129,7 @@ class OwnerControllerTests {
+ 			.andExpect(status().isOk())
+ 			.andExpect(model().attributeHasErrors("owner"))
+ 			.andExpect(model().attributeHasFieldErrors("owner", "address"))
+-			.andExpect(model().attributeHasFieldErrors("owner", "telephone"))
++			.andExpect(model().attributeHasFieldErrors("owner", "phoneNumber"))
+ 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
+ 	}
+ 
+@@ -140,7 +140,7 @@ class OwnerControllerTests {
+ 				.param("lastName", "Bloggs")
+ 				.param("address", "123 Caramel Street")
+ 				.param("city", "C".repeat(81))
+-				.param("telephone", "1316761638"))
++				.param("phoneNumber", "1316761638"))
+ 			.andExpect(status().isOk())
+ 			.andExpect(model().attributeHasErrors("owner"))
+ 			.andExpect(model().attributeHasFieldErrors("owner", "city"))
+@@ -155,7 +155,7 @@ class OwnerControllerTests {
+ 				.param("lastName", "Bloggs")
+ 				.param("address", "A".repeat(256))
+ 				.param("city", "London")
+-				.param("telephone", "1316761638"))
++				.param("phoneNumber", "1316761638"))
+ 			.andExpect(status().isOk())
+ 			.andExpect(model().attributeHasErrors("owner"))
+ 			.andExpect(model().attributeHasFieldErrors("owner", "address"))
+@@ -243,7 +243,7 @@ class OwnerControllerTests {
+ 			.andExpect(model().attribute("owner", hasProperty("firstName", is("George"))))
+ 			.andExpect(model().attribute("owner", hasProperty("address", is("110 W. Liberty St."))))
+ 			.andExpect(model().attribute("owner", hasProperty("city", is("Madison"))))
+-			.andExpect(model().attribute("owner", hasProperty("telephone", is("6085551023"))))
++			.andExpect(model().attribute("owner", hasProperty("phoneNumber", is("6085551023"))))
+ 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
+ 	}
+ 
+@@ -254,7 +254,7 @@ class OwnerControllerTests {
+ 				.param("lastName", "Bloggs")
+ 				.param("address", "123 Caramel Street")
+ 				.param("city", "London")
+-				.param("telephone", "1616291589"))
++				.param("phoneNumber", "1616291589"))
+ 			.andExpect(status().is3xxRedirection())
+ 			.andExpect(view().name("redirect:/owners/{ownerId}"));
+ 	}
+@@ -272,11 +272,11 @@ class OwnerControllerTests {
+ 			.perform(post("/owners/{ownerId}/edit", TEST_OWNER_ID).param("firstName", "Joe")
+ 				.param("lastName", "Bloggs")
+ 				.param("address", "")
+-				.param("telephone", ""))
++				.param("phoneNumber", ""))
+ 			.andExpect(status().isOk())
+ 			.andExpect(model().attributeHasErrors("owner"))
+ 			.andExpect(model().attributeHasFieldErrors("owner", "address"))
+-			.andExpect(model().attributeHasFieldErrors("owner", "telephone"))
++			.andExpect(model().attributeHasFieldErrors("owner", "phoneNumber"))
+ 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
+ 	}
+ 
+@@ -288,7 +288,7 @@ class OwnerControllerTests {
+ 			.andExpect(model().attribute("owner", hasProperty("firstName", is("George"))))
+ 			.andExpect(model().attribute("owner", hasProperty("address", is("110 W. Liberty St."))))
+ 			.andExpect(model().attribute("owner", hasProperty("city", is("Madison"))))
+-			.andExpect(model().attribute("owner", hasProperty("telephone", is("6085551023"))))
++			.andExpect(model().attribute("owner", hasProperty("phoneNumber", is("6085551023"))))
+ 			.andExpect(model().attribute("owner", hasProperty("pets", not(empty()))))
+ 			.andExpect(model().attribute("owner",
+ 					hasProperty("pets", hasItem(hasProperty("visits", hasSize(greaterThan(0)))))))
+@@ -305,7 +305,7 @@ class OwnerControllerTests {
+ 		owner.setLastName("Doe");
+ 		owner.setAddress("Center Street");
+ 		owner.setCity("New York");
+-		owner.setTelephone("0123456789");
++		owner.setPhoneNumber("0123456789");
+ 
+ 		when(owners.findById(pathOwnerId)).thenReturn(Optional.of(owner));
+ 
+diff --git a/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java b/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
+index 96f90df..ce00e17 100644
+--- a/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
+@@ -117,7 +117,7 @@ class ClinicServiceTests {
+ 		owner.setLastName("Schultz");
+ 		owner.setAddress("4, Evans Street");
+ 		owner.setCity("Wollongong");
+-		owner.setTelephone("4444444444");
++		owner.setPhoneNumber("4444444444");
+ 		this.owners.save(owner);
+ 		assertThat(owner.getId()).isNotZero();
+ 
+diff --git a/src/test/jmeter/petclinic_test_plan.jmx b/src/test/jmeter/petclinic_test_plan.jmx
+index 21007dd..0a64c9d 100644
+--- a/src/test/jmeter/petclinic_test_plan.jmx
++++ b/src/test/jmeter/petclinic_test_plan.jmx
+@@ -315,12 +315,12 @@
+                 <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                 <stringProp name="Argument.name">city</stringProp>
+               </elementProp>
+-              <elementProp name="telephone" elementType="HTTPArgument">
++              <elementProp name="phoneNumber" elementType="HTTPArgument">
+                 <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                 <stringProp name="Argument.value">612345678</stringProp>
+                 <stringProp name="Argument.metadata">=</stringProp>
+                 <boolProp name="HTTPArgument.use_equals">true</boolProp>
+-                <stringProp name="Argument.name">telephone</stringProp>
++                <stringProp name="Argument.name">phoneNumber</stringProp>
+               </elementProp>
+             </collectionProp>
+           </elementProp>
