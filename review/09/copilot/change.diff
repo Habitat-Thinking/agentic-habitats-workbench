@@ -1,0 +1,58 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+index 42e0a3d..95afda0 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+@@ -82,7 +82,7 @@ class VisitController {
+ 
+ 	@ModelAttribute("minVisitDate")
+ 	public LocalDate minVisitDate() {
+-		return LocalDate.now().plusDays(1);
++		return LocalDate.now().minusYears(1);
+ 	}
+ 
+ 	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is
+@@ -97,8 +97,8 @@ class VisitController {
+ 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
+ 	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
+ 			BindingResult result, RedirectAttributes redirectAttributes) {
+-		if (visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())) {
+-			result.rejectValue("date", "typeMismatch.visitDate");
++		if (visit.getDate() != null && visit.getDate().isBefore(LocalDate.now().minusYears(1))) {
++			result.rejectValue("date", "visitDate.tooOld");
+ 		}
+ 
+ 		if (result.hasErrors()) {
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..d4d1939 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=Duplicate form submission is not allowed
+ typeMismatch.date=invalid date
+ typeMismatch.birthDate=invalid date
+ typeMismatch.visitDate=Visit date must be in the future
++visitDate.tooOld=Visit date cannot be more than a year in the past
+ owner=Owner
+ firstName=First Name
+ lastName=Last Name
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
+index 3f1f183..c96a10b 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
+@@ -94,14 +94,14 @@ class VisitControllerTests {
+ 	}
+ 
+ 	@Test
+-	void processNewVisitFormHasErrorsWhenVisitDateIsNotInFuture() throws Exception {
++	void processNewVisitFormHasErrorsWhenVisitDateIsMoreThanAYearOld() throws Exception {
+ 		mockMvc
+ 			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+ 				.param("name", "George")
+-				.param("date", LocalDate.now().toString())
++				.param("date", LocalDate.now().minusYears(1).minusDays(1).toString())
+ 				.param("description", "Visit Description"))
+ 			.andExpect(model().attributeHasFieldErrors("visit", "date"))
+-			.andExpect(model().attributeHasFieldErrorCode("visit", "date", "typeMismatch.visitDate"))
++			.andExpect(model().attributeHasFieldErrorCode("visit", "date", "visitDate.tooOld"))
+ 			.andExpect(status().isOk())
+ 			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+ 	}

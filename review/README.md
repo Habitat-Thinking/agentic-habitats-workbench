@@ -7,8 +7,14 @@ For anyone who can't, or may not, run an agent today. You work from what an agen
 | `01/` | The fast change | 0 | `change.diff`, `transcript.md`, `README.md` |
 | `02/` | Two prompts, two programs | 1 | `vague.diff`, `change.diff`, `why.md`, `transcript.md`, `README.md` |
 | `04/` | The decision nobody saw | 2 | `change.diff`, `transcript.md`, `reveal.md` (open it last), `README.md` |
+| `05/` | Dictate, then undo | 3 | `permissions.md`, `change.diff`, `last-message.md`, `README.md` |
+| `06/` | The forgetful colleague | 4 | `run-1.diff` to `run-4.diff`, `messages.md`, `skill.md`, `skill-used.md`, `README.md` |
+| `07/` | Correction becomes rule | 5 | each run's diffs, `messages.md`, `rule.md`, `README.md` |
+| `09/` | The confident summary | 6 | `summary.md`, `change.diff`, `evidence.md` (open it last), `README.md` |
 
-Each demo has one folder per harness, `claude/` (Claude Code) and `copilot/` (Copilot CLI). Pick either; they ran the same request with the same model.
+Each demo has one folder per harness, `claude/` (Claude Code) and `copilot/` (Copilot CLI). Pick either; they ran the same requests with the same model.
+
+The folders for steps 0 to 2 hold transcripts. From step 3 on, each folder holds the agent's own messages instead, word for word, beside its changes; the episodes show the rest of each session.
 
 To see a change as a branch, from the repository's root:
 

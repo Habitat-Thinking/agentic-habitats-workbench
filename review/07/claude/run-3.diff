@@ -1,0 +1,69 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..c99ed1d 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -93,6 +93,16 @@ public class Owner extends Person {
+ 		this.telephone = telephone;
+ 	}
+ 
++	/**
++	 * The telephone number grouped for reading aloud, such as 608 555 1023.
++	 */
++	public String getGroupedTelephone() {
++		if (this.telephone == null) {
++			return null;
++		}
++		return this.telephone.replaceFirst("^(\\d{3})(\\d{3})(\\d{4})$", "$1 $2 $3");
++	}
++
+ 	public List<Pet> getPets() {
+ 		return this.pets;
+ 	}
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..c2b41ef 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -29,7 +29,7 @@
+     </tr>
+     <tr>
+       <th th:text="#{telephone}">Telephone</th>
+-      <td th:text="*{telephone}"></td>
++      <td th:text="*{groupedTelephone}"></td>
+     </tr>
+   </table>
+ 
+@@ -41,7 +41,10 @@
+   <br />
+   <br />
+   <br />
+-  <h2 th:text="#{petsAndVisits}">Pets and Visits</h2>
++  <h2>
++    <span th:text="#{petsAndVisits}">Pets and Visits</span>
++    <a th:if="${owner.telephone}" th:href="|tel:${owner.telephone}|" th:text="${owner.groupedTelephone}"></a>
++  </h2>
+ 
+   <table class="table table-striped">
+ 
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+index c8ce4f5..3439859 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+@@ -33,6 +33,7 @@ import java.time.LocalDate;
+ import java.util.List;
+ import java.util.Optional;
+ 
++import static org.hamcrest.Matchers.containsString;
+ import static org.hamcrest.Matchers.empty;
+ import static org.hamcrest.Matchers.greaterThan;
+ import static org.hamcrest.Matchers.hasItem;
+@@ -292,7 +293,9 @@ class OwnerControllerTests {
+ 			.andExpect(model().attribute("owner", hasProperty("pets", not(empty()))))
+ 			.andExpect(model().attribute("owner",
+ 					hasProperty("pets", hasItem(hasProperty("visits", hasSize(greaterThan(0)))))))
+-			.andExpect(view().name("owners/ownerDetails"));
++			.andExpect(view().name("owners/ownerDetails"))
++			.andExpect(content().string(containsString("<a href=\"tel:6085551023\">608 555 1023</a>")))
++			.andExpect(content().string(not(containsString(">6085551023<"))));
+ 	}
+ 
+ 	@Test

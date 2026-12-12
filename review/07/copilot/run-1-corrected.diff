@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/templates/pets/createOrUpdateVisitForm.html b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+index a66e837..83bd088 100644
+--- a/src/main/resources/templates/pets/createOrUpdateVisitForm.html
++++ b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+@@ -23,7 +23,7 @@
+       <td th:text="${pet.name}"></td>
+       <td th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></td>
+       <td th:text="${pet.type}"></td>
+-      <td th:text="${owner?.firstName + ' ' + owner?.lastName}"></td>
++      <td th:text="${owner?.firstName + ' ' + owner?.lastName + ' (' + (owner?.telephone != null and owner.telephone.length() == 10 ? owner.telephone.substring(0, 3) + ' ' + owner.telephone.substring(3, 6) + ' ' + owner.telephone.substring(6) : owner?.telephone) + ')'}"></td>
+     </tr>
+   </table>
+ 

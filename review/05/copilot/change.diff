@@ -1,0 +1,135 @@
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..3b8fabe 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -29,6 +29,7 @@ previous=Previous
+ last=Last
+ somethingHappened=Something happened...
+ pets=Pets
++petCount=Number of pets
+ home=Home
+ error=Error
+ telephone.invalid=Telephone must be a 10-digit number
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..658d035 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -29,6 +29,7 @@ previous=Vorherige
+ last=Letzte
+ somethingHappened=Etwas ist passiert...
+ pets=Haustiere
++petCount=Number of pets
+ home=Startseite
+ error=Fehler
+ telephone.invalid=Telefonnummer muss aus 10 Ziffern bestehen
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..a69e4e7 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -29,6 +29,7 @@ previous=Anterior
+ last=Último
+ somethingHappened=Algo pasó...
+ pets=Mascotas
++petCount=Number of pets
+ home=Inicio
+ error=Error
+ telephone.invalid=El número de teléfono debe tener 10 dígitos
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..5121588 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -29,6 +29,7 @@ previous=قبلی
+ last=آخر
+ somethingHappened=مشکلی پیش آمد...
+ pets=حیوانات خانگی
++petCount=Number of pets
+ home=خانه
+ error=خطا
+ telephone.invalid=شماره تلفن باید ۱۰ رقمی باشد
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..895ffaf 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -31,6 +31,7 @@ previous=\u092A\u093F\u091B\u0932\u093E
+ last=\u0905\u0902\u0924\u093F\u092E
+ somethingHappened=\u0915\u0941\u091B \u0939\u0941\u0906...
+ pets=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
++petCount=Number of pets
+ home=\u0918\u0930
+ error=\u0924\u094D\u0930\u0941\u091F\u093F
+ telephone.invalid=\u091F\u0947\u0932\u0940\u092B\u094B\u0928 \u090F\u0915 10-\u0905\u0902\u0915\u094B\u0902 \u0915\u0940 \u0938\u0902\u0916\u094D\u092F\u093E \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..553a9a5 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -31,6 +31,7 @@ previous=前へ
+ last=最後
+ somethingHappened=問題が発生しました...
+ pets=ペット
++petCount=Number of pets
+ home=ホーム
+ error=エラー
+ telephone.invalid=電話番号は10桁の数字で入力してください
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..64d2423 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -29,6 +29,7 @@ previous=이전
+ last=마지막
+ somethingHappened=문제가 발생했습니다...
+ pets=반려동물
++petCount=Number of pets
+ home=홈
+ error=오류
+ telephone.invalid=전화번호는 10자리 숫자여야 합니다
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..429c469 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -29,6 +29,7 @@ previous=Anterior
+ last=Último
+ somethingHappened=Algo aconteceu...
+ pets=Animais de estimação
++petCount=Number of pets
+ home=Início
+ error=Erro
+ telephone.invalid=O número de telefone deve conter 10 dígitos
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..040d61f 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -29,6 +29,7 @@ previous=Предыдущий
+ last=Последний
+ somethingHappened=Что-то пошло не так...
+ pets=Питомцы
++petCount=Number of pets
+ home=Главная
+ error=Ошибка
+ telephone.invalid=Телефон должен содержать 10 цифр
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..e483137 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -29,6 +29,7 @@ previous=Önceki
+ last=Son
+ somethingHappened=Bir şey oldu...
+ pets=Evcil Hayvanlar
++petCount=Number of pets
+ home=Ana Sayfa
+ error=Hata
+ telephone.invalid=Telefon numarası 10 basamaklı olmalıdır
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..cce06b6 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -31,6 +31,10 @@
+       <th th:text="#{telephone}">Telephone</th>
+       <td th:text="*{telephone}"></td>
+     </tr>
++    <tr>
++      <th th:text="#{petCount}">Pet Count</th>
++      <td th:text="*{pets.size()}"></td>
++    </tr>
+   </table>
+ 
+   <a th:href="@{__${owner.id}__/edit}" class="btn btn-primary" th:text="#{editOwner}">Edit

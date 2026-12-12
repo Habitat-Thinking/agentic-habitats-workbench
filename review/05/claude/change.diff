@@ -1,0 +1,15 @@
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..b4723b7 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -31,6 +31,10 @@
+       <th th:text="#{telephone}">Telephone</th>
+       <td th:text="*{telephone}"></td>
+     </tr>
++    <tr>
++      <th th:text="#{petCount}">Number of Pets</th>
++      <td th:text="*{pets.size()}"></td>
++    </tr>
+   </table>
+ 
+   <a th:href="@{__${owner.id}__/edit}" class="btn btn-primary" th:text="#{editOwner}">Edit

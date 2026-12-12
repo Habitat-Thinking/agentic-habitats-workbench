@@ -1,0 +1,170 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..83f8b2c 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -15,6 +15,7 @@
+  */
+ package org.springframework.samples.petclinic.owner;
+ 
++import java.time.LocalDate;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Objects;
+@@ -185,4 +186,17 @@ public class Owner extends Person {
+ 		pet.addVisit(visit);
+ 	}
+ 
++	/**
++	 * Returns the date of the most recent {@link Visit} across all of this owner's pets.
++	 * @return the latest visit date, or {@literal null} if there are no visits.
++	 */
++	public LocalDate getLastVisitDate() {
++		return getPets().stream()
++			.flatMap(pet -> pet.getVisits().stream())
++			.map(Visit::getDate)
++			.filter(Objects::nonNull)
++			.max(LocalDate::compareTo)
++			.orElse(null);
++	}
++
+ }
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..ff4222c 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -44,6 +44,7 @@ addVisit=Add Visit
+ editPet=Edit Pet
+ ownerInformation=Owner Information
+ visitDate=Visit Date
++lastVisit=Last Visit
+ editOwner=Edit Owner
+ addNewPet=Add New Pet
+ petsAndVisits=Pets and Visits
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..0e37cf4 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -44,6 +44,7 @@ addVisit=Besuch hinzufügen
+ editPet=Haustier bearbeiten
+ ownerInformation=Besitzerinformationen
+ visitDate=Besuchsdatum
++lastVisit=Letzter Besuch
+ editOwner=Besitzer bearbeiten
+ addNewPet=Neues Haustier hinzufügen
+ petsAndVisits=Haustiere und Besuche
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..12bec36 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -44,6 +44,7 @@ addVisit=Agregar visita
+ editPet=Editar mascota
+ ownerInformation=Información del propietario
+ visitDate=Fecha de visita
++lastVisit=Última visita
+ editOwner=Editar propietario
+ addNewPet=Agregar nueva mascota
+ petsAndVisits=Mascotas y visitas
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..08ff572 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -44,6 +44,7 @@ addVisit=افزودن ویزیت
+ editPet=ویرایش حیوان خانگی
+ ownerInformation=اطلاعات مالک
+ visitDate=تاریخ ویزیت
++lastVisit=آخرین ویزیت
+ editOwner=ویرایش مالک
+ addNewPet=افزودن حیوان خانگی جدید
+ petsAndVisits=حیوانات و ویزیت‌ها
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..e529f8f 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -46,6 +46,7 @@ addVisit=\u092F\u093E\u0924\u094D\u0930\u093E \u091C\u094B\u0921\u093C\u0947\u09
+ editPet=\u092A\u093E\u0932\u0924\u0942 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0947\u0902
+ ownerInformation=\u092E\u093E\u0932\u093F\u0915 \u0915\u0940 \u091C\u093E\u0928\u0915\u093E\u0930\u0940
+ visitDate=\u092F\u093E\u0924\u094D\u0930\u093E \u0915\u0940 \u0924\u093E\u0930\u0940\u0916
++lastVisit=\u0905\u0902\u0924\u093F\u092E \u092F\u093E\u0924\u094D\u0930\u093E
+ editOwner=\u092E\u093E\u0932\u093F\u0915 \u0938\u0902\u092A\u093E\u0926\u093F\u0924 \u0915\u0930\u0947\u0902
+ addNewPet=\u090F\u0915 \u0928\u092F\u093E \u092A\u093E\u0932\u0924\u0942 \u091C\u094B\u0921\u093C\u0947\u0902
+ petsAndVisits=\u092A\u093E\u0932\u0924\u0942 \u0914\u0930 \u092F\u093E\u0924\u094D\u0930\u093E\u090F\u0902
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..7817da8 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -46,6 +46,7 @@ addVisit=診察を追加
+ editPet=ペットを編集
+ ownerInformation=オーナー情報
+ visitDate=診察日
++lastVisit=最終診察日
+ editOwner=オーナーを編集
+ addNewPet=新しいペットを追加
+ petsAndVisits=ペットと診察
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..5a7c263 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -44,6 +44,7 @@ addVisit=방문 추가
+ editPet=반려동물 수정
+ ownerInformation=소유자 정보
+ visitDate=방문 날짜
++lastVisit=최근 방문
+ editOwner=소유자 수정
+ addNewPet=새 반려동물 추가
+ petsAndVisits=반려동물 및 방문
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..4af15fe 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -44,6 +44,7 @@ addVisit=Adicionar visita
+ editPet=Editar animal
+ ownerInformation=Informações do proprietário
+ visitDate=Data da visita
++lastVisit=Última visita
+ editOwner=Editar proprietário
+ addNewPet=Adicionar novo animal
+ petsAndVisits=Animais e visitas
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..6f341d8 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -44,6 +44,7 @@ addVisit=Добавить визит
+ editPet=Редактировать питомца
+ ownerInformation=Информация о владельце
+ visitDate=Дата визита
++lastVisit=Последний визит
+ editOwner=Редактировать владельца
+ addNewPet=Добавить нового питомца
+ petsAndVisits=Питомцы и визиты
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..6d81d84 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -44,6 +44,7 @@ addVisit=Ziyaret Ekle
+ editPet=Evcil Hayvanı Düzenle
+ ownerInformation=Sahip Bilgileri
+ visitDate=Ziyaret Tarihi
++lastVisit=Son Ziyaret
+ editOwner=Sahibi Düzenle
+ addNewPet=Yeni Evcil Hayvan Ekle
+ petsAndVisits=Evcil Hayvanlar ve Ziyaretler
+diff --git a/src/main/resources/templates/owners/ownersList.html b/src/main/resources/templates/owners/ownersList.html
+index 01223c1..74d17d9 100644
+--- a/src/main/resources/templates/owners/ownersList.html
++++ b/src/main/resources/templates/owners/ownersList.html
+@@ -14,6 +14,7 @@
+         <th th:text="#{city}">City</th>
+         <th th:text="#{telephone}" style="width: 120px">Telephone</th>
+         <th th:text="#{pets}">Pets</th>
++        <th th:text="#{lastVisit}" style="width: 120px">Last Visit</th>
+       </tr>
+     </thead>
+     <tbody>
+@@ -25,6 +26,7 @@
+         <td th:text="${owner.city}" />
+         <td th:text="${owner.telephone}" />
+         <td><span th:text="${#strings.listJoin(owner.pets, ', ')}" /></td>
++        <td th:text="${owner.lastVisitDate}" />
+       </tr>
+     </tbody>
+   </table>

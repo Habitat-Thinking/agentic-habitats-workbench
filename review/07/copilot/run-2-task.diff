@@ -1,0 +1,12 @@
+diff --git a/src/main/resources/templates/pets/createOrUpdatePetForm.html b/src/main/resources/templates/pets/createOrUpdatePetForm.html
+index 7895edd..316295e 100644
+--- a/src/main/resources/templates/pets/createOrUpdatePetForm.html
++++ b/src/main/resources/templates/pets/createOrUpdatePetForm.html
+@@ -15,6 +15,7 @@
+         <label class="col-sm-2 control-label" th:text="#{owner}">Owner</label>
+         <div class="col-sm-10">
+           <span th:text="${owner?.firstName + ' ' + owner?.lastName}" />
++          <span th:if="${owner?.telephone}" th:text="'(' + ${owner.telephone} + ')'" />
+         </div>
+       </div>
+       <input th:replace="~{fragments/inputField :: input (#{name}, 'name', 'text')}" />
