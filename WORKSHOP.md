@@ -38,6 +38,7 @@ The review track is for anyone who can't, or may not, run an agent: no licence, 
 | Where | What |
 |---|---|
 | `WORKSHOP.md` | This page |
+| `docs/` | The handout, published at <https://russmiles.github.io/agentic-habitats-workbench/>: the day, Habitat Thinking, each step's ideas and questions, and the decision cards |
 | `exercises/` | One page per step of the opening block: `00-the-fast-change.md`, `01-the-other-mind.md`, `02-the-question.md` |
 | `review/` | The review track: each demo's change and transcript, per harness |
 | `readiness/` | The readiness check, and what each demo needs (`demos.yaml`) |
