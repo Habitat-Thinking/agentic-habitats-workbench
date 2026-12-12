@@ -1,0 +1,30 @@
+diff --git a/src/main/resources/templates/pets/createOrUpdateVisitForm.html b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+index a66e837..1c5453c 100644
+--- a/src/main/resources/templates/pets/createOrUpdateVisitForm.html
++++ b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+@@ -27,6 +27,25 @@
+     </tr>
+   </table>
+ 
++  <table class="table table-striped" th:object="${owner}">
++    <tr>
++      <th th:text="#{name}">Name</th>
++      <td><b th:text="*{firstName + ' ' + lastName}"></b></td>
++    </tr>
++    <tr>
++      <th th:text="#{address}">Address</th>
++      <td th:text="*{address}"></td>
++    </tr>
++    <tr>
++      <th th:text="#{city}">City</th>
++      <td th:text="*{city}"></td>
++    </tr>
++    <tr>
++      <th th:text="#{telephone}">Telephone</th>
++      <td th:text="*{telephone?.replaceFirst('(\d{3})(\d{3})(\d{4})', '$1 $2 $3')}"></td>
++    </tr>
++  </table>
++
+   <form th:object="${visit}" class="form-horizontal" method="post">
+     <div class="form-group has-feedback">
+       <input th:replace="~{fragments/inputField :: input (#{date}, 'date', 'date')}" />

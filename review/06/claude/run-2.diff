@@ -1,0 +1,223 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..3827907 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -15,7 +15,9 @@
+  */
+ package org.springframework.samples.petclinic.owner;
+ 
++import java.time.LocalDate;
+ import java.util.ArrayList;
++import java.util.Comparator;
+ import java.util.List;
+ import java.util.Objects;
+ 
+@@ -97,6 +99,20 @@ public class Owner extends Person {
+ 		return this.pets;
+ 	}
+ 
++	/**
++	 * Return the date of the most recent visit across all pets, ignoring visits booked
++	 * for a future date, or null if there is none.
++	 */
++	public LocalDate getLastVisitDate() {
++		LocalDate today = LocalDate.now();
++		return getPets().stream()
++			.flatMap(pet -> pet.getVisits().stream())
++			.map(Visit::getDate)
++			.filter(date -> date != null && !date.isAfter(today))
++			.max(Comparator.naturalOrder())
++			.orElse(null);
++	}
++
+ 	public void addPet(Pet pet) {
+ 		if (pet == null) {
+ 			return;
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..3dea75d 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -29,6 +29,7 @@ previous=Previous
+ last=Last
+ somethingHappened=Something happened...
+ pets=Pets
++lastVisit=Last Visit
+ home=Home
+ error=Error
+ telephone.invalid=Telephone must be a 10-digit number
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..1a79d2c 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -29,6 +29,7 @@ previous=Vorherige
+ last=Letzte
+ somethingHappened=Etwas ist passiert...
+ pets=Haustiere
++lastVisit=Letzter Besuch
+ home=Startseite
+ error=Fehler
+ telephone.invalid=Telefonnummer muss aus 10 Ziffern bestehen
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..fbbf014 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -29,6 +29,7 @@ previous=Anterior
+ last=Último
+ somethingHappened=Algo pasó...
+ pets=Mascotas
++lastVisit=Última visita
+ home=Inicio
+ error=Error
+ telephone.invalid=El número de teléfono debe tener 10 dígitos
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..ce0d8ae 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -29,6 +29,7 @@ previous=قبلی
+ last=آخر
+ somethingHappened=مشکلی پیش آمد...
+ pets=حیوانات خانگی
++lastVisit=آخرین ویزیت
+ home=خانه
+ error=خطا
+ telephone.invalid=شماره تلفن باید ۱۰ رقمی باشد
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..ad1b798 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -31,6 +31,7 @@ previous=\u092A\u093F\u091B\u0932\u093E
+ last=\u0905\u0902\u0924\u093F\u092E
+ somethingHappened=\u0915\u0941\u091B \u0939\u0941\u0906...
+ pets=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
++lastVisit=\u092a\u093f\u091b\u0932\u0940 \u092d\u0947\u091f\u0940
+ home=\u0918\u0930
+ error=\u0924\u094D\u0930\u0941\u091F\u093F
+ telephone.invalid=\u091F\u0947\u0932\u0940\u092B\u094B\u0928 \u090F\u0915 10-\u0905\u0902\u0915\u094B\u0902 \u0915\u0940 \u0938\u0902\u0916\u094D\u092F\u093E \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..17f019e 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -31,6 +31,7 @@ previous=前へ
+ last=最後
+ somethingHappened=問題が発生しました...
+ pets=ペット
++lastVisit=最終診察日
+ home=ホーム
+ error=エラー
+ telephone.invalid=電話番号は10桁の数字で入力してください
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..888f433 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -29,6 +29,7 @@ previous=이전
+ last=마지막
+ somethingHappened=문제가 발생했습니다...
+ pets=반려동물
++lastVisit=최근 방문
+ home=홈
+ error=오류
+ telephone.invalid=전화번호는 10자리 숫자여야 합니다
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..25574aa 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -29,6 +29,7 @@ previous=Anterior
+ last=Último
+ somethingHappened=Algo aconteceu...
+ pets=Animais de estimação
++lastVisit=Última visita
+ home=Início
+ error=Erro
+ telephone.invalid=O número de telefone deve conter 10 dígitos
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..bf72b7e 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -29,6 +29,7 @@ previous=Предыдущий
+ last=Последний
+ somethingHappened=Что-то пошло не так...
+ pets=Питомцы
++lastVisit=Последний визит
+ home=Главная
+ error=Ошибка
+ telephone.invalid=Телефон должен содержать 10 цифр
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..44bb759 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -29,6 +29,7 @@ previous=Önceki
+ last=Son
+ somethingHappened=Bir şey oldu...
+ pets=Evcil Hayvanlar
++lastVisit=Son Ziyaret
+ home=Ana Sayfa
+ error=Hata
+ telephone.invalid=Telefon numarası 10 basamaklı olmalıdır
+diff --git a/src/main/resources/templates/owners/ownersList.html b/src/main/resources/templates/owners/ownersList.html
+index 01223c1..53ed4b9 100644
+--- a/src/main/resources/templates/owners/ownersList.html
++++ b/src/main/resources/templates/owners/ownersList.html
+@@ -14,6 +14,7 @@
+         <th th:text="#{city}">City</th>
+         <th th:text="#{telephone}" style="width: 120px">Telephone</th>
+         <th th:text="#{pets}">Pets</th>
++        <th th:text="#{lastVisit}" style="width: 120px">Last Visit</th>
+       </tr>
+     </thead>
+     <tbody>
+@@ -25,6 +26,7 @@
+         <td th:text="${owner.city}" />
+         <td th:text="${owner.telephone}" />
+         <td><span th:text="${#strings.listJoin(owner.pets, ', ')}" /></td>
++        <td th:text="${#temporals.format(owner.lastVisitDate, 'yyyy-MM-dd')}" />
+       </tr>
+     </tbody>
+   </table>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java
+index 79ad591..056f01e 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OwnerTests.java
+@@ -17,7 +17,10 @@ package org.springframework.samples.petclinic.owner;
+ 
+ import org.junit.jupiter.api.Test;
+ 
++import java.time.LocalDate;
++
+ import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertNull;
+ import static org.junit.jupiter.api.Assertions.assertTrue;
+ 
+ class OwnerTests {
+@@ -48,4 +51,32 @@ class OwnerTests {
+ 		assertEquals(1, owner.getPets().size());
+ 	}
+ 
++	@Test
++	void lastVisitDateIsLatestAcrossPetsIgnoringFutureVisits() {
++		Owner owner = new Owner();
++		LocalDate today = LocalDate.now();
++		owner.addPet(petWithVisits(today.minusDays(30), today.plusDays(7)));
++		owner.addPet(petWithVisits(today.minusDays(3)));
++
++		assertEquals(today.minusDays(3), owner.getLastVisitDate());
++	}
++
++	@Test
++	void lastVisitDateIsNullWithoutPastVisits() {
++		Owner owner = new Owner();
++		owner.addPet(petWithVisits(LocalDate.now().plusDays(1)));
++
++		assertNull(owner.getLastVisitDate());
++	}
++
++	private static Pet petWithVisits(LocalDate... dates) {
++		Pet pet = new Pet();
++		for (LocalDate date : dates) {
++			Visit visit = new Visit();
++			visit.setDate(date);
++			pet.addVisit(visit);
++		}
++		return pet;
++	}
++
+ }

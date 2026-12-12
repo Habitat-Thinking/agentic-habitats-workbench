@@ -5,7 +5,7 @@
 #
 # Makes ~/ahw-work/<name>: the application as it is on main, in a git
 # repository of its own with one commit, "Start". The workshop's own
-# folders (exercises, review, world, readiness and the skill) are left
+# folders (exercises, review, world, readiness, the handout and the skill) are left
 # out, so your agent can't read the review material, or find out about
 # step 2's database, before you do.
 #
@@ -32,7 +32,7 @@ git -C "$ROOT" rev-parse -q --verify "$ref^{commit}" > /dev/null || ref=origin/m
 mkdir -p "$dest" || exit 1
 git -C "$ROOT" archive "$ref" | tar -x -C "$dest" || exit 1
 rm -rf "$dest/exercises" "$dest/review" "$dest/world" "$dest/readiness" \
-  "$dest/.claude" "$dest/WORKSHOP.md" "$dest/NOTICE"
+  "$dest/.claude" "$dest/docs" "$dest/WORKSHOP.md" "$dest/NOTICE"
 # The two lines pointing to WORKSHOP.md come off the README too.
 sed '1,/^# Spring PetClinic/{/^# Spring PetClinic/!d;}' "$dest/README.md" > "$dest/README.md.tmp" &&
   mv "$dest/README.md.tmp" "$dest/README.md"

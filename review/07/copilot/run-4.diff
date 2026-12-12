@@ -1,0 +1,31 @@
+diff --git a/src/main/resources/templates/pets/createOrUpdateVisitForm.html b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+index a66e837..28de69e 100644
+--- a/src/main/resources/templates/pets/createOrUpdateVisitForm.html
++++ b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+@@ -9,6 +9,26 @@
+     Visit
+   </h2>
+ 
++  <b th:text="#{owner}">Owner</b>
++  <table class="table table-striped" th:object="${owner}">
++    <tr>
++      <th th:text="#{name}">Name</th>
++      <td><b th:text="*{firstName + ' ' + lastName}"></b></td>
++    </tr>
++    <tr>
++      <th th:text="#{address}">Address</th>
++      <td th:text="*{address}"></td>
++    </tr>
++    <tr>
++      <th th:text="#{city}">City</th>
++      <td th:text="*{city}"></td>
++    </tr>
++    <tr>
++      <th th:text="#{telephone}">Telephone</th>
++      <td th:text="${owner.telephone != null and owner.telephone.length() == 10} ? ${#strings.substring(owner.telephone, 0, 3) + ' ' + #strings.substring(owner.telephone, 3, 6) + ' ' + #strings.substring(owner.telephone, 6)} : *{telephone}"></td>
++    </tr>
++  </table>
++
+   <b th:text="#{pet}">Pet</b>
+   <table class="table table-striped">
+     <thead>

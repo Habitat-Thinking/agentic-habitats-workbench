@@ -1,0 +1,45 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..aa7d4c3 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -93,6 +93,17 @@ public class Owner extends Person {
+ 		this.telephone = telephone;
+ 	}
+ 
++	/**
++	 * Telephone grouped for reading aloud, e.g. "608 555 1023".
++	 */
++	public String getFormattedTelephone() {
++		if (this.telephone == null || !this.telephone.matches("\\d{10}")) {
++			return this.telephone;
++		}
++		return this.telephone.substring(0, 3) + " " + this.telephone.substring(3, 6) + " "
++				+ this.telephone.substring(6);
++	}
++
+ 	public List<Pet> getPets() {
+ 		return this.pets;
+ 	}
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..a3e2ebd 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -29,7 +29,7 @@
+     </tr>
+     <tr>
+       <th th:text="#{telephone}">Telephone</th>
+-      <td th:text="*{telephone}"></td>
++      <td th:text="*{formattedTelephone}"></td>
+     </tr>
+   </table>
+ 
+@@ -41,7 +41,8 @@
+   <br />
+   <br />
+   <br />
+-  <h2 th:text="#{petsAndVisits}">Pets and Visits</h2>
++  <h2><span th:text="#{petsAndVisits}">Pets and Visits</span> &ndash; <span th:text="#{telephone}">Telephone</span>:
++    <span th:text="${owner.formattedTelephone}"></span></h2>
+ 
+   <table class="table table-striped">
+ 

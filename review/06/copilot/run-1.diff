@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..8342eb7 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -51,7 +51,7 @@
+           <dt th:text="#{name}">Name</dt>
+           <dd th:text="${pet.name}"></dd>
+           <dt th:text="#{birthDate}">Birth Date</dt>
+-          <dd th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></dd>
++          <dd th:text="${#temporals.format(pet.birthDate, 'd MMMM yyyy')}"></dd>
+           <dt th:text="#{type}">Type</dt>
+           <dd th:text="${pet.type}"></dd>
+         </dl>

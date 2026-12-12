@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/templates/pets/createOrUpdatePetForm.html b/src/main/resources/templates/pets/createOrUpdatePetForm.html
+index 7895edd..5b261bb 100644
+--- a/src/main/resources/templates/pets/createOrUpdatePetForm.html
++++ b/src/main/resources/templates/pets/createOrUpdatePetForm.html
+@@ -14,7 +14,7 @@
+       <div class="form-group">
+         <label class="col-sm-2 control-label" th:text="#{owner}">Owner</label>
+         <div class="col-sm-10">
+-          <span th:text="${owner?.firstName + ' ' + owner?.lastName}" />
++          <span th:text="${owner?.firstName + ' ' + owner?.lastName + ' (' + owner?.telephone?.replaceFirst('(\d{3})(\d{3})(\d{4})', '$1 $2 $3') + ')'}" />
+         </div>
+       </div>
+       <input th:replace="~{fragments/inputField :: input (#{name}, 'name', 'text')}" />
