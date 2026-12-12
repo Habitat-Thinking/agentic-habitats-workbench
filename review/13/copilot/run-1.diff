@@ -1,0 +1,32 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..71b5e98 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -93,6 +93,14 @@ public class Owner extends Person {
+ 		this.telephone = telephone;
+ 	}
+ 
++	public String getFormattedTelephone() {
++		if (this.telephone == null || !this.telephone.matches("\\d{10}")) {
++			return this.telephone;
++		}
++		return this.telephone.substring(0, 3) + " " + this.telephone.substring(3, 6) + " "
++				+ this.telephone.substring(6);
++	}
++
+ 	public List<Pet> getPets() {
+ 		return this.pets;
+ 	}
+diff --git a/src/main/resources/templates/pets/createOrUpdateVisitForm.html b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+index a66e837..3d543d2 100644
+--- a/src/main/resources/templates/pets/createOrUpdateVisitForm.html
++++ b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+@@ -23,7 +23,7 @@
+       <td th:text="${pet.name}"></td>
+       <td th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></td>
+       <td th:text="${pet.type}"></td>
+-      <td th:text="${owner?.firstName + ' ' + owner?.lastName}"></td>
++      <td th:text="${owner?.firstName + ' ' + owner?.lastName + ' (' + owner?.formattedTelephone + ')'}"></td>
+     </tr>
+   </table>
+ 

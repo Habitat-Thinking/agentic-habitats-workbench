@@ -39,10 +39,10 @@ The review track is for anyone who can't, or may not, run an agent: no licence, 
 |---|---|
 | `WORKSHOP.md` | This page |
 | `docs/` | The handout, published at <https://russmiles.github.io/agentic-habitats-workbench/>: the day, Habitat Thinking, each step's ideas and questions, and the decision cards |
-| `exercises/` | One page per step of the morning, from `00-the-fast-change.md` to `06-accept-on-evidence.md` |
+| `exercises/` | One page per step of the day, from `00-the-fast-change.md` to `11-promotion-card.md` |
 | `review/` | The review track: each demo's changes, and its transcript or the agent's own messages, per harness |
 | `readiness/` | The readiness check, and what each demo needs (`demos.yaml`) |
-| `world/` | The clinic's database, already in use, for step 2 |
+| `world/` | The clinic's database, already in use, for step 2; and read-only views above the vibe line, with their record, for step 10 |
 | `.claude/skills/workshop-readiness/` | The readiness check as a skill, for Claude Code and Copilot CLI |
 | Everything else | Spring PetClinic, the application we work on |
 

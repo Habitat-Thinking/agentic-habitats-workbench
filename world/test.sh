@@ -1,7 +1,8 @@
 #!/bin/sh
 # test.sh: the world works, on its own. It brings the world up, checks
 # this repository's main against it (the application must start and show
-# Ada Lovelace's number), prints the owners table's columns, and takes
+# Ada Lovelace's number), prints the owners table's columns, opens step
+# 10's read-only views and checks they refuse writes, and takes
 # the world down again, whatever happened.
 #
 # Needs Docker and Java 17 or later. Takes a few minutes the first time.
@@ -43,6 +44,21 @@ cols=$("$WORLD" columns)
 echo "$cols"
 echo "$cols" | grep -q 'telephone' || fail "owners has no telephone column"
 
+echo "== vibe: read-only views for step 10"
+vibe=$("$WORLD" vibe)
+echo "$vibe"
+echo "$vibe" | grep -q 'vibe.pets' || fail "world.sh vibe didn't list vibe.pets"
+c=$(docker compose -p ahw-world ps -q postgres)
+as_vibe() { docker exec -e PGPASSWORD=vibe "$c" psql -h localhost -U vibe -d petclinic -At -c "$1" 2>&1; }
+n=$(as_vibe "SELECT count(*) FROM vibe.pets")
+case "$n" in ''|*[!0-9]*) fail "the vibe role couldn't read vibe.pets: $n" ;; 0) fail "vibe.pets is empty" ;; esac
+as_vibe "INSERT INTO vibe.visits (pet) VALUES ('x')" | grep -q 'permission denied' || fail "the vibe role could write to a view"
+as_vibe "SELECT count(*) FROM public.owners" | grep -q 'permission denied' || fail "the vibe role could read a table"
+record=$("$WORLD" record)
+echo "$record"
+echo "$record" | grep -q 'answered' || fail "the record shows no answered query"
+echo "$record" | grep -q 'refused' || fail "the record shows no refused query"
+
 echo "== down"
 "$WORLD" down
 trap - EXIT INT TERM
@@ -52,7 +68,7 @@ if docker compose -p ahw-world ps -q 2> /dev/null | grep -q .; then
 fi
 
 if [ "$failures" -eq 0 ]; then
-  echo "PASS: the world comes up, main starts against it, and it comes down"
+  echo "PASS: the world comes up, main starts against it, its views are read-only and recorded, and it comes down"
   exit 0
 fi
 echo "$failures check(s) failed"

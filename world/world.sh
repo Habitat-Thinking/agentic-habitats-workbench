@@ -6,6 +6,8 @@
 #   world/world.sh up            start the database, fill it, add Ada Lovelace
 #   world/world.sh check <dir>   build and run the code in <dir> against it
 #   world/world.sh columns       print the owners table's columns
+#   world/world.sh vibe          step 10: open read-only views for tools above the line
+#   world/world.sh record        step 10: every query the views answered or refused
 #   world/world.sh down          stop and remove it
 #
 # Why a world at all: the codebase's tests start from a fresh, empty
@@ -52,8 +54,10 @@ main() {
     up) world_up ;;
     check) world_check "$@" ;;
     columns) world_columns ;;
+    vibe) world_vibe ;;
+    record) world_record ;;
     down) world_down ;;
-    *) die "Usage: world.sh up|check <dir>|columns|down" ;;
+    *) die "Usage: world.sh up|check <dir>|columns|vibe|record|down" ;;
   esac
 }
 
@@ -256,6 +260,86 @@ world_check() {
 world_columns() {
   _cols=$(psql_world "SELECT column_name FROM information_schema.columns WHERE table_name = 'owners' ORDER BY ordinal_position" | paste -sd, - | sed 's/,/, /g')
   say "Columns of owners: $_cols"
+}
+
+# Step 10, "Find its place": a place above the vibe line. Read-only views
+# of the clinic's data, in a schema of their own (vibe), for a role that
+# can read those views and nothing else. A tool built above the line
+# reaches the data only through them. Every query the role makes is
+# logged by the database itself, served or refused, so `record` can show
+# them: the start of a gallery's record of use.
+#
+# It changes nothing the clinic's application uses. Run it on a fresh
+# world (world.sh up), not one step 2's change has been run against: the
+# views read the owners' telephone column by that name.
+VIBE_SQL="
+CREATE SCHEMA IF NOT EXISTS vibe;
+CREATE OR REPLACE VIEW vibe.pets AS
+  SELECT p.name AS pet, t.name AS kind, p.birth_date,
+         o.first_name || ' ' || o.last_name AS owner, o.telephone, o.city
+  FROM pets p JOIN types t ON t.id = p.type_id JOIN owners o ON o.id = p.owner_id;
+COMMENT ON VIEW vibe.pets IS 'Every pet, its kind and birth date, and its owner''s name, telephone and city';
+CREATE OR REPLACE VIEW vibe.visits AS
+  SELECT p.name AS pet, o.first_name || ' ' || o.last_name AS owner, v.visit_date, v.description
+  FROM visits v JOIN pets p ON p.id = v.pet_id JOIN owners o ON o.id = p.owner_id;
+COMMENT ON VIEW vibe.visits IS 'Every visit: the pet, its owner, the date and the description';
+DO \$\$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'vibe') THEN
+    CREATE ROLE vibe LOGIN PASSWORD 'vibe';
+  END IF;
+END \$\$;
+GRANT CONNECT ON DATABASE petclinic TO vibe;
+GRANT USAGE ON SCHEMA vibe TO vibe;
+GRANT SELECT ON ALL TABLES IN SCHEMA vibe TO vibe;
+ALTER ROLE vibe SET search_path = vibe;
+ALTER ROLE vibe SET log_statement = 'all';
+"
+
+world_vibe() {
+  _c=$(compose ps -q postgres 2> /dev/null)
+  [ -n "$_c" ] || die "world: the database isn't running; run world.sh up"
+  mkdir -p "$WORLD_HOME"
+  printf '%s\n' "$VIBE_SQL" | docker exec -i "$_c" psql -q -v ON_ERROR_STOP=1 -U petclinic -d petclinic > "$WORLD_HOME/vibe.log" 2>&1 ||
+    die "world: couldn't open the views (see $WORLD_HOME/vibe.log)"
+  date -u +%Y-%m-%dT%H:%M:%SZ > "$WORLD_HOME/vibe.since"
+
+  printf '\033[1mAbove the vibe line: read-only views of the clinic'"'"'s data\033[0m\n\n'
+  psql_world "SELECT c.relname, obj_description(c.oid) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'vibe' AND c.relkind = 'v' ORDER BY 1" |
+    while IFS='|' read -r _view _what; do row "vibe.$_view" "$_what"; done
+  echo
+  row "Connect as:" "postgresql://vibe:vibe@localhost:$WORLD_PORT/petclinic"
+  row "From Java (JDBC):" "jdbc:postgresql://localhost:$WORLD_PORT/petclinic (user vibe, password vibe)"
+  row "It may:" "read the views above, and nothing else"
+  row "Every query:" "goes in the record: world/world.sh record"
+  echo
+}
+
+# world_record: every statement the vibe role sent, with its time and
+# whether the database answered or refused it, from the database's log.
+world_record() {
+  _c=$(compose ps -q postgres 2> /dev/null)
+  [ -n "$_c" ] || die "world: the database isn't running; run world.sh up"
+  _since=$(cat "$WORLD_HOME/vibe.since" 2> /dev/null) || die "world: no views yet; run world.sh vibe"
+  printf '\033[1mThe record: every query above the vibe line\033[0m\n\n'
+  docker logs --since "$_since" "$_c" 2>&1 | awk '
+    # The default log line: <date> <time> <zone> [<pid>] LOG:  statement: <sql>
+    match($0, /\[[0-9]+\]/) {
+      pid = substr($0, RSTART + 1, RLENGTH - 2)
+      if (index($0, "LOG:  statement: ")) {
+        flush(pid)
+        n++; order[n] = pid; time[n] = $2; sql[n] = substr($0, index($0, "statement: ") + 11)
+        outcome[n] = "answered"; open[pid] = n
+      } else if (index($0, "ERROR:  ") && (pid in open)) {
+        outcome[open[pid]] = "refused: " substr($0, index($0, "ERROR:  ") + 8)
+        delete open[pid]
+      }
+    }
+    function flush(p) { delete open[p] }
+    END {
+      if (!n) { print "  (nothing yet)"; exit }
+      for (i = 1; i <= n; i++) printf "  %-9s %-40s %s\n", substr(time[i], 1, 8), substr(outcome[i], 1, 40), substr(sql[i], 1, 70)
+    }'
+  echo
 }
 
 main "$@"

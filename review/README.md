@@ -11,6 +11,10 @@ For anyone who can't, or may not, run an agent today. You work from what an agen
 | `06/` | The forgetful colleague | 4 | `run-1.diff` to `run-4.diff`, `messages.md`, `skill.md`, `skill-used.md`, `README.md` |
 | `07/` | Correction becomes rule | 5 | each run's diffs, `messages.md`, `rule.md`, `README.md` |
 | `09/` | The confident summary | 6 | `summary.md`, `change.diff`, `evidence.md` (open it last), `README.md` |
+| `11/` | The container says no | 7 | `attempts.md`, `container-check.md`, each run's diff, `messages.md`, `README.md` |
+| `13/` | Light the space | 8 | `habitat/` (the checks and hooks, renamed), each run's diff, `messages.md`, `README.md` |
+| `16/` | Three tasks, three modes | 9 | `plan/` (the tasks, the decide stage, the map, the plan), each route's diff, `factory-progress.md`, `handback.md`, `messages.md`, `README.md` |
+| `18/` | Vibe one | 10 | `change.diff`, `page.md`, `record.md`, `tried.md`, `records.md`, `message.md`, `README.md` |
 
 Each demo has one folder per harness, `claude/` (Claude Code) and `copilot/` (Copilot CLI). Pick either; they ran the same requests with the same model.
 

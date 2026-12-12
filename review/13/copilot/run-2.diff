@@ -1,0 +1,44 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..8e43876 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -89,6 +89,13 @@ public class Owner extends Person {
+ 		return this.telephone;
+ 	}
+ 
++	public String getGroupedTelephone() {
++		if (this.telephone == null) {
++			return null;
++		}
++		return this.telephone.replaceFirst("^(\\d{3})(\\d{3})(\\d{4})$", "$1 $2 $3");
++	}
++
+ 	public void setTelephone(String telephone) {
+ 		this.telephone = telephone;
+ 	}
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..26d21d7 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -29,7 +29,7 @@
+     </tr>
+     <tr>
+       <th th:text="#{telephone}">Telephone</th>
+-      <td th:text="*{telephone}"></td>
++      <td th:text="*{groupedTelephone}"></td>
+     </tr>
+   </table>
+ 
+diff --git a/src/main/resources/templates/owners/ownersList.html b/src/main/resources/templates/owners/ownersList.html
+index 01223c1..83e7c8c 100644
+--- a/src/main/resources/templates/owners/ownersList.html
++++ b/src/main/resources/templates/owners/ownersList.html
+@@ -23,7 +23,7 @@
+         </td>
+         <td th:text="${owner.address}" />
+         <td th:text="${owner.city}" />
+-        <td th:text="${owner.telephone}" />
++        <td th:text="${owner.groupedTelephone}" />
+         <td><span th:text="${#strings.listJoin(owner.pets, ', ')}" /></td>
+       </tr>
+     </tbody>
