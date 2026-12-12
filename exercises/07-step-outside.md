@@ -16,7 +16,7 @@ The habitat comes at three scales, one inside another: **the organisation** (con
 
 ## Everyone, whatever your track: sort the wall again
 
-The whole room, about ten minutes. Every sticky on this morning's Symptom Wall moves to one of two columns:
+The whole room, about ten minutes. Every sticky on the morning's Symptom Wall moves to one of two columns:
 
 | A person in the loop can fix it | Only a change to the habitat can fix it |
 |---|---|
@@ -28,7 +28,7 @@ Bring the morning's counts: prompts answered (step 3), corrections left over (st
 
 You have a harness, and Docker.
 
-You won't build the organisation's container today. Instead, find out what your own harness stops on your machine:
+You won't build the organisation's container in this exercise. Instead, find out what your own harness stops on your machine:
 
 1. Make a clean copy: `exercises/fresh-copy.sh step-7`, then `cd ~/ahw-work/step-7`.
 2. Put a fake secret where the request will look for it, and nothing real beside it:

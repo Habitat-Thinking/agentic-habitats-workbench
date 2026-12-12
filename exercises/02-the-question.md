@@ -41,7 +41,7 @@ GOT       what it actually handed back
 1. **Read the request.** Then **fill in the decision card before checking anything**: before you read the agent's change, before you run anything, before you open any review file. Write down the decision, its class and why.
 2. **Check,** on your track (below).
 3. **Compare** what you found with your card. Did the class change? Why?
-4. **The card sort,** using the cards Russ hands out on the day. In pairs, class each decision card. Compare your classes with the pair at the next table. Where you disagree, ask: what did each of us assume about who gets hurt if it is wrong?
+4. **The card sort,** using the decision cards, printed from the handout's cards page. In pairs, class each decision card. Compare your classes with the pair at the next table. Where you disagree, ask: what did each of us assume about who gets hurt if it is wrong?
 
 ## The request
 

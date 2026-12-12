@@ -17,7 +17,7 @@
    - **Missing edge cases:** give it a business rule and keep the edge cases to yourself. Which did it miss? Which did it get plausibly wrong?
 2. **One sticky per pair:** what you asked, what it did, what you expected.
 
-Russ sorts the stickies onto the wall. If you want to know *why* it did what it did, hold the question: it goes on the wall.
+The facilitator sorts the stickies onto the wall (on your own, sort them yourself). If you want to know *why* it did what it did, hold the question: it goes on the wall.
 
 ## The two prompts
 

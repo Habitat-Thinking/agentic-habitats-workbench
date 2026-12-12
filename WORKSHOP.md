@@ -21,7 +21,9 @@ A day of working with coding agents, and of the habitat they work in. Each step 
 
 3. Fix what you can. Bring the rest.
 
-**Doors open at 08:30 for help** with anything the check found.
+**Ask for help before the first step** with anything the check found: arrive a little early if you can.
+
+**On your own?** Everything here works without a facilitator. Work through `exercises/` in order, watch each step's published episode, and use the handout's pages for the ideas and the questions: <https://russmiles.github.io/agentic-habitats-workbench/>.
 
 ## The three tracks
 

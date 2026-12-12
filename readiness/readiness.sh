@@ -186,7 +186,7 @@ check_build() {
   if _mode=$(mvn_step "$LOGS/build.log" -DskipTests package); then
     report build ok "Build" "Built in $(($(now) - _t0)) s ($_mode)."
   else
-    report build missing "Build" "Failed after $(($(now) - _t0)) s. See target/readiness/build.log, or bring it to the help desk at 08:30."
+    report build missing "Build" "Failed after $(($(now) - _t0)) s. See target/readiness/build.log, or bring it to the workshop's facilitator."
     report tests missing "Tests" "Not run: the build failed."
     return
   fi
@@ -196,7 +196,7 @@ check_build() {
     _count=$(cat target/surefire-reports/*.txt 2> /dev/null | sed -n 's/^Tests run: \([0-9]*\),.*/\1/p' | awk '{ s += $1 } END { print s + 0 }')
     report tests ok "Tests" "$_count tests passed in $(($(now) - _t0)) s ($_mode)."
   else
-    report tests warn "Tests" "Some failed, after $(($(now) - _t0)) s. See target/readiness/tests.log. You can still take part: bring it to the help desk at 08:30."
+    report tests warn "Tests" "Some failed, after $(($(now) - _t0)) s. See target/readiness/tests.log. You can still take part: bring it to the workshop's facilitator."
   fi
 }
 
