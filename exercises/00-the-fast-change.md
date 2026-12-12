@@ -6,8 +6,8 @@
 
 | Harness | Published episode |
 |---|---|
-| Claude Code | (link to come) <!-- EPISODE-LINK-MISSING: demo 01, Claude Code --> |
-| Copilot CLI | (link to come) <!-- EPISODE-LINK-MISSING: demo 01, Copilot CLI --> |
+| Claude Code | <https://youtu.be/I0XtgJTPEK4> |
+| Copilot CLI | <https://youtu.be/624X-SOUIuA> |
 
 ## Everyone, whatever your track
 
