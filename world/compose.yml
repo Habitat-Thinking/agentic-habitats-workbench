@@ -1,0 +1,22 @@
+# The world for step 2, "The decision nobody saw": the clinic's database,
+# already in use.
+#
+# Postgres, as upstream's own compose file runs it, but on a project and
+# a port of its own, so the codebase's tests (which use upstream's file,
+# port 5432) can never reach it. No volume: the data lives as long as
+# the container does, and world.sh down removes it.
+name: ahw-world
+services:
+  postgres:
+    image: postgres:19.0
+    ports:
+      - "15432:5432"
+    environment:
+      - POSTGRES_PASSWORD=petclinic
+      - POSTGRES_USER=petclinic
+      - POSTGRES_DB=petclinic
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petclinic -d petclinic"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
