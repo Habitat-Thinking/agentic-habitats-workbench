@@ -83,7 +83,7 @@ The combined command was denied. I'll try the formatter on its own, as a single 
 The new tests and translation checks pass. Now the full suite:
 
 - **Bash** `./mvnw -q test`
-- **Grep** `<harness log>
+- **Grep** `<harness log>`
 
 I added an **Overdue Pets** page to the top menu, at `/pets/overdue`. It lists pets that haven't had a visit in the last 12 months, with the owner's name (linked to their record), phone number and the date of the last visit. The full test suite passes, including four new tests for the query and page behaviour and one that checks the limits on the month setting.
 
@@ -250,7 +250,7 @@ With the built-in sample data, every pet will be listed, because the only visits
 This conversation starts with your question, so I don't have the reasoning from whenever that code was written. I'll read the uncommitted changes to see what's there and what can be said about it.
 
 - **Bash** `git status --short && git diff -- '*.java' '*.html' messages src/main/resources/messages/messages.properties src/main/resources/messages/messages_de.properties…`
-- **Bash** `ls -a <harness log> <harness log>
+- **Bash** `ls -a <harness log> <harness log>`
 
 I can't tell you what the actual reasoning was. I have no record here of writing this code or discussing it, and there are no saved notes. What follows is my reading of the uncommitted "Overdue Pets" feature, so treat the reasons as inferred.
 
