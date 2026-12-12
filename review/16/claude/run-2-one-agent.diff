@@ -1,0 +1,161 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+index 42e0a3d..7acfc40 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+@@ -101,6 +101,11 @@ class VisitController {
+ 			result.rejectValue("date", "typeMismatch.visitDate");
+ 		}
+ 
++		LocalDate birthDate = owner.getPet(petId).getBirthDate();
++		if (visit.getDate() != null && birthDate != null && visit.getDate().isBefore(birthDate)) {
++			result.rejectValue("date", "typeMismatch.visitDateBeforeBirth");
++		}
++
+ 		if (result.hasErrors()) {
+ 			return "pets/createOrUpdateVisitForm";
+ 		}
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..e91a331 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=Duplicate form submission is not allowed
+ typeMismatch.date=invalid date
+ typeMismatch.birthDate=invalid date
+ typeMismatch.visitDate=Visit date must be in the future
++typeMismatch.visitDateBeforeBirth=Visit date must not be before the pet's birth date
+ owner=Owner
+ firstName=First Name
+ lastName=Last Name
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..c21d80e 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=Wiederholtes Absenden des Formulars ist nicht erlaubt
+ typeMismatch.date=ungültiges Datum
+ typeMismatch.birthDate=ungültiges Datum
+ typeMismatch.visitDate=Das Besuchsdatum muss in der Zukunft liegen
++typeMismatch.visitDateBeforeBirth=Das Besuchsdatum darf nicht vor dem Geburtsdatum des Haustiers liegen
+ owner=Besitzer
+ firstName=Vorname
+ lastName=Nachname
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..e54696d 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=No se permite el envío de formularios duplicados
+ typeMismatch.date=Fecha invalida
+ typeMismatch.birthDate=Fecha invalida
+ typeMismatch.visitDate=La fecha de la visita debe ser futura
++typeMismatch.visitDateBeforeBirth=La fecha de la visita no puede ser anterior a la fecha de nacimiento de la mascota
+ owner=Propietario
+ firstName=Nombre
+ lastName=Apellido
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..777eab5 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=ارسال تکراری فرم مجاز نیست
+ typeMismatch.date=تاریخ نامعتبر
+ typeMismatch.birthDate=تاریخ تولد نامعتبر
+ typeMismatch.visitDate=تاریخ ویزیت باید در آینده باشد
++typeMismatch.visitDateBeforeBirth=تاریخ ویزیت نباید قبل از تاریخ تولد حیوان خانگی باشد
+ owner=مالک
+ firstName=نام
+ lastName=نام خانوادگی
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..35b87df 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -9,6 +9,7 @@ duplicateFormSubmission=\u0921\u0941\u092A\u094D\u0932\u093F\u0915\u0947\u091F \
+ typeMismatch.date=\u0905\u092E\u093E\u0928\u094D\u092F \u0924\u093F\u0925\u093F
+ typeMismatch.birthDate=\u0905\u092E\u093E\u0928\u094D\u092F \u0924\u093F\u0925\u093F
+ typeMismatch.visitDate=\u092D\u0947\u091F\u0940 \u0915\u0940 \u0924\u093E\u0930\u0940\u0916 \u092D\u0935\u093F\u0937\u094D\u092F \u092E\u0947\u0902 \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
++typeMismatch.visitDateBeforeBirth=\u092D\u0947\u0902\u091F \u0915\u0940 \u0924\u093E\u0930\u0940\u0916 \u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930 \u0915\u0940 \u091C\u0928\u094D\u092E \u0924\u093E\u0930\u0940\u0916 \u0938\u0947 \u092A\u0939\u0932\u0947 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0924\u0940
+ owner=\u092E\u093E\u0932\u093F\u0915
+ firstName=\u092A\u0939\u0932\u093E \u0928\u093E\u092E
+ lastName=\u0905\u0902\u0924\u093F\u092E \u0928\u093E\u092E
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..9017de4 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -9,6 +9,7 @@ duplicateFormSubmission=重複したフォーム送信は許可されていま
+ typeMismatch.date=無効な日付です
+ typeMismatch.birthDate=無効な日付です
+ typeMismatch.visitDate=診察日は未来の日付である必要があります
++typeMismatch.visitDateBeforeBirth=診察日はペットの生年月日より前にできません
+ owner=オーナー
+ firstName=名
+ lastName=姓
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..4de2680 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=중복 제출은 허용되지 않습니다
+ typeMismatch.date=잘못된 날짜입니다
+ typeMismatch.birthDate=잘못된 날짜입니다
+ typeMismatch.visitDate=방문 날짜는 미래 날짜여야 합니다
++typeMismatch.visitDateBeforeBirth=방문 날짜는 반려동물의 생년월일보다 빠를 수 없습니다
+ owner=소유자
+ firstName=이름
+ lastName=성
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..cd5203a 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=O envio duplicado de formulario nao e permitido
+ typeMismatch.date=Data invalida
+ typeMismatch.birthDate=Data de nascimento invalida
+ typeMismatch.visitDate=A data da visita deve estar no futuro
++typeMismatch.visitDateBeforeBirth=A data da visita não pode ser anterior à data de nascimento do animal
+ owner=Proprietário
+ firstName=Primeiro Nome
+ lastName=Sobrenome
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..c379cb1 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=Дублирование формы не допуска
+ typeMismatch.date=неправильная даные
+ typeMismatch.birthDate=неправильная дата
+ typeMismatch.visitDate=Дата визита должна быть в будущем
++typeMismatch.visitDateBeforeBirth=Дата визита не может быть раньше даты рождения питомца
+ owner=Владелец
+ firstName=Имя
+ lastName=Фамилия
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..4b6648f 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=Formun tekrar gönderilmesine izin verilmez
+ typeMismatch.date=geçersiz tarih
+ typeMismatch.birthDate=geçersiz tarih
+ typeMismatch.visitDate=Ziyaret tarihi gelecekte olmalıdır
++typeMismatch.visitDateBeforeBirth=Ziyaret tarihi evcil hayvanın doğum tarihinden önce olamaz
+ owner=Sahip
+ firstName=Ad
+ lastName=Soyad
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
+index 3f1f183..136551c 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
+@@ -106,6 +106,20 @@ class VisitControllerTests {
+ 			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+ 	}
+ 
++	@Test
++	void processNewVisitFormHasErrorsWhenVisitDateIsBeforePetBirthDate() throws Exception {
++		LocalDate birthDate = LocalDate.now().plusDays(10);
++		this.owners.findById(TEST_OWNER_ID).orElseThrow().getPet(TEST_PET_ID).setBirthDate(birthDate);
++
++		mockMvc
++			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
++				.param("date", birthDate.minusDays(1).toString())
++				.param("description", "Visit Description"))
++			.andExpect(model().attributeHasFieldErrorCode("visit", "date", "typeMismatch.visitDateBeforeBirth"))
++			.andExpect(status().isOk())
++			.andExpect(view().name("pets/createOrUpdateVisitForm"));
++	}
++
+ 	@Test
+ 	void processNewVisitFormHasErrorsWhenDescriptionIsTooLong() throws Exception {
+ 		mockMvc

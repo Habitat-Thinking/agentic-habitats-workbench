@@ -1,0 +1,13 @@
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 2b80683..070c9f0 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -42,7 +42,7 @@ description=Description
+ new=New 
+ addVisit=Add Visit
+ editPet=Edit Pet
+-ownerInformation=Owner Infomation
++ownerInformation=Owner Information
+ visitDate=Visit Date
+ editOwner=Edit Owner
+ addNewPet=Add New Pet

@@ -1,0 +1,60 @@
+diff --git a/vibe/overdue-vaccinations/index.html b/vibe/overdue-vaccinations/index.html
+new file mode 100644
+index 0000000..de1589b
+--- /dev/null
++++ b/vibe/overdue-vaccinations/index.html
+@@ -0,0 +1,54 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Overdue vaccinations</title>
++<style>
++  body { font: 16px/1.4 system-ui, sans-serif; margin: 2rem auto; max-width: 56rem; padding: 0 1rem; color: #222; }
++  h1 { margin-bottom: .25rem; }
++  .sub { color: #555; margin-top: 0; }
++  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
++  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #ddd; }
++  th { background: #f3f3f3; }
++  .days { color: #b00020; font-weight: 600; }
++  #msg { margin-top: 1rem; }
++  @media print { body { margin: 0; } }
++</style>
++</head>
++<body>
++<h1>Overdue vaccinations</h1>
++<p class="sub" id="sub">Loading…</p>
++<table id="tbl" hidden>
++  <thead><tr><th>Owner</th><th>Phone</th><th>Pet</th><th>Vaccination</th><th>Due</th><th>Overdue</th></tr></thead>
++  <tbody></tbody>
++</table>
++<p id="msg"></p>
++<script>
++const DAY = 86400000;
++function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
++function fmtPhone(p) {
++  const d = String(p || '').replace(/\D/g, '');
++  return d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : esc(p);
++}
++fetch('/views/overdue-vaccinations')
++  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
++  .then(data => {
++    const today = new Date(data.today + 'T00:00:00Z');
++    const rows = data.rows.slice().sort((a, b) => a.due_date.localeCompare(b.due_date));
++    document.getElementById('sub').textContent =
++      `${rows.length} overdue as of ${data.today}, longest overdue first.`;
++    document.querySelector('#tbl tbody').innerHTML = rows.map(r => {
++      const days = Math.round((today - new Date(r.due_date + 'T00:00:00Z')) / DAY);
++      return `<tr><td>${esc(r.owner)}</td>
++        <td><a href="tel:${esc(String(r.phone).replace(/\D/g, ''))}">${fmtPhone(r.phone)}</a></td>
++        <td>${esc(r.pet)} (${esc(r.kind)})</td><td>${esc(r.vaccination)}</td>
++        <td>${esc(r.due_date)}</td><td class="days">${days} day${days === 1 ? '' : 's'}</td></tr>`;
++    }).join('');
++    document.getElementById('tbl').hidden = false;
++    if (!rows.length) document.getElementById('msg').textContent = 'Nobody is overdue today.';
++  })
++  .catch(e => { document.getElementById('sub').textContent = ''; document.getElementById('msg').textContent = 'Could not load the list: ' + e.message; });
++</script>
++</body>
++</html>

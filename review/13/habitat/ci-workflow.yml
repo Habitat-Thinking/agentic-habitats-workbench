@@ -1,0 +1,15 @@
+# The habitat's checks, on every pull request: the same scripts the
+# agents' hooks run after each edit.
+name: Habitat checks
+
+on: pull_request
+
+jobs:
+  telephone-grouped:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Telephone numbers are shown grouped
+        run: sh .habitat/checks/telephone-grouped.sh

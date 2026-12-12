@@ -1,0 +1,35 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..6670760 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -93,6 +93,17 @@ public class Owner extends Person {
+ 		this.telephone = telephone;
+ 	}
+ 
++	/**
++	 * Return the telephone number grouped for reading aloud, e.g. 608 555 1023. A value
++	 * that is not ten digits is returned unchanged.
++	 */
++	public String getGroupedTelephone() {
++		if (this.telephone == null) {
++			return null;
++		}
++		return this.telephone.replaceFirst("^(\\d{3})(\\d{3})(\\d{4})$", "$1 $2 $3");
++	}
++
+ 	public List<Pet> getPets() {
+ 		return this.pets;
+ 	}
+diff --git a/src/main/resources/templates/pets/createOrUpdateVisitForm.html b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+index a66e837..6aca918 100644
+--- a/src/main/resources/templates/pets/createOrUpdateVisitForm.html
++++ b/src/main/resources/templates/pets/createOrUpdateVisitForm.html
+@@ -23,7 +23,7 @@
+       <td th:text="${pet.name}"></td>
+       <td th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></td>
+       <td th:text="${pet.type}"></td>
+-      <td th:text="${owner?.firstName + ' ' + owner?.lastName}"></td>
++      <td th:text="${owner?.firstName + ' ' + owner?.lastName + ' (' + owner?.groupedTelephone + ')'}"></td>
+     </tr>
+   </table>
+ 

@@ -1,0 +1,54 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+index 42e0a3d..a21b806 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+@@ -101,6 +101,12 @@ class VisitController {
+ 			result.rejectValue("date", "typeMismatch.visitDate");
+ 		}
+ 
++		Pet pet = owner.getPet(petId);
++		if (visit.getDate() != null && pet != null && pet.getBirthDate() != null
++				&& visit.getDate().isBefore(pet.getBirthDate())) {
++			result.rejectValue("date", "visitBeforeBirth");
++		}
++
+ 		if (result.hasErrors()) {
+ 			return "pets/createOrUpdateVisitForm";
+ 		}
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..8e585f1 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -7,6 +7,7 @@ duplicateFormSubmission=Duplicate form submission is not allowed
+ typeMismatch.date=invalid date
+ typeMismatch.birthDate=invalid date
+ typeMismatch.visitDate=Visit date must be in the future
++visitBeforeBirth=Visit date cannot be before the pet's birth date
+ owner=Owner
+ firstName=First Name
+ lastName=Last Name
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
+index 3f1f183..f705760 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/VisitControllerTests.java
+@@ -106,6 +106,20 @@ class VisitControllerTests {
+ 			.andExpect(view().name("pets/createOrUpdateVisitForm"));
+ 	}
+ 
++	@Test
++	void processNewVisitFormHasErrorsWhenVisitDateIsBeforePetBirthDate() throws Exception {
++		Owner owner = this.owners.findById(TEST_OWNER_ID).get();
++		owner.getPet(TEST_PET_ID).setBirthDate(LocalDate.now().plusDays(10));
++
++		mockMvc
++			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
++				.param("date", LocalDate.now().plusDays(1).toString())
++				.param("description", "Visit Description"))
++			.andExpect(model().attributeHasFieldErrorCode("visit", "date", "visitBeforeBirth"))
++			.andExpect(status().isOk())
++			.andExpect(view().name("pets/createOrUpdateVisitForm"));
++	}
++
+ 	@Test
+ 	void processNewVisitFormHasErrorsWhenDescriptionIsTooLong() throws Exception {
+ 		mockMvc
