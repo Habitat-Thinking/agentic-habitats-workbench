@@ -1,0 +1,59 @@
+# What each of the day's demos needs. readiness.sh reads this file.
+#
+# name:     the demo's name, as it is on the slides
+# step:     the step of the opening block that follows it, if any
+# needs:    any of harness, java, git, docker
+# without:  your track if something it needs is missing
+# work_if_only_missing: if only these are missing, your track is Work
+#
+# Keep one key per line, in this form: readiness.sh reads it with awk,
+# so that nobody has to install a YAML tool first.
+
+demos:
+  - name: The fast change
+    step: 0
+    needs: [harness, java, git]
+    without: Review
+
+  - name: Two prompts, two programs
+    step: 1
+    needs: [harness]
+    without: Review
+
+  - name: The decision nobody saw
+    step: 2
+    needs: [harness, java, docker]
+    without: Review
+    work_if_only_missing: [docker]
+
+  - name: Dictate, then undo
+    needs: [harness, git]
+    without: Review
+
+  - name: The forgetful colleague
+    needs: [harness]
+    without: Review
+
+  - name: Correction becomes rule
+    needs: [harness]
+    without: Review
+
+  - name: The confident summary
+    needs: [harness, java]
+    without: Review
+
+  - name: The container says no
+    needs: [harness, docker]
+    without: Review
+
+  - name: Light the space
+    needs: [harness, java]
+    without: Review
+
+  - name: Three tasks, three modes
+    needs: [harness, java, docker]
+    without: Review
+
+  - name: Vibe one
+    needs: [harness, docker]
+    without: Review
