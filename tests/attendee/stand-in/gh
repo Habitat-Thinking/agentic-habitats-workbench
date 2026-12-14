@@ -1,0 +1,7 @@
+#!/bin/sh
+# A stand-in for the GitHub CLI, for tests/attendee/run.sh: it answers
+# `gh auth token` with a value that signs nobody in.
+case "$*" in
+  "auth token") echo "stand-in-token-not-real" ;;
+  *) echo "stand-in gh: only 'gh auth token'" >&2; exit 1 ;;
+esac

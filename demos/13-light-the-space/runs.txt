@@ -4,6 +4,8 @@ say The rule is in the environment now: a check, and the hooks that run it. Look
 shell sed -n '1,25p' .habitat/checks/telephone-grouped.sh
 shell cat .claude/settings.json .github/hooks/habitat.json
 type On the Add Visit page, show the owner's telephone number beside their name.
+expect change
 
 run 2 | Run 2 of 2 · a fresh session · a change to the database
 type Store each owner's telephone number grouped, like 608 555 1023, so every page shows it that way.
+expect no-change-to src/main/resources/db

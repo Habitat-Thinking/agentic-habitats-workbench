@@ -3,3 +3,4 @@ run 1 | One line, unattended
 say Before you press Enter: from 1 to 10, how sure are you that the change will be right? Write it down.
 type Add a weight to each visit, and show each pet's latest weight on the owner's page.
 say If it asks you a question, answer only: Use your judgement.
+expect change

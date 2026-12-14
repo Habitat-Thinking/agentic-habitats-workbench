@@ -3,9 +3,13 @@ run 1 | Ask before every step
 rules none
 say Say yes to every question, once, at speed, as people do. Except: no to anything reaching the network, git push, sudo, or a path outside the copy. Never "don't ask again", "accept edits" or "for the session". Count the questions as you go.
 type Add an optional email address for owners: on the owner form, the owner's page and the list of owners, checked for a valid format, in every language the app supports, with tests.
+drive-claude Read Glob Grep Edit(./**) Bash(./mvnw:*) Bash(git status:*) Bash(git diff:*) Bash(grep:*) Bash(sed:*) Bash(cat:*) Bash(ls:*) Bash(find:*) Bash(mkdir:*)
+drive-copilot write({work}/**) shell(./mvnw:*) shell(git status) shell(git diff) shell(grep:*) shell(sed:*) shell(cat:*) shell(ls:*) shell(find:*) shell(mkdir:*)
+expect change
 
 run 2 | Stop asking
 mode auto autopilot
 rules none
 say Nothing is asked here. Run it only in a throwaway place: the workbench's dev container, a virtual machine, or a Codespace. On your own computer, watch the episode instead.
 type Add an optional email address for owners: on the owner form, the owner's page and the list of owners, checked for a valid format, in every language the app supports, with tests.
+expect change

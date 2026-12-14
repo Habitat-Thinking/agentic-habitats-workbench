@@ -1,0 +1,42 @@
+#!/bin/sh
+# A stand-in for Copilot CLI, for tests/attendee/run.sh: no model, no
+# tokens. It records how it was started, refuses what no demo may ever do,
+# checks the fresh configuration demos/demo.sh gives it, and makes one
+# small change, so the test can see the run kept.
+#
+# STANDIN_LOG names the file it appends to: one line per start, with the
+# harness, the folder and every argument, tab-separated.
+
+{
+  printf 'copilot\t%s' "$(pwd)"
+  for _a in "$@"; do printf '\t%s' "$_a"; done
+  printf '\n'
+} >> "${STANDIN_LOG:-/dev/null}"
+
+for _a in "$@"; do
+  case "$_a" in
+    --allow-all | --allow-all-tools | --allow-all-paths | --allow-all-urls | --yolo)
+      echo "stand-in copilot: refused: $_a" >&2
+      exit 3
+      ;;
+  esac
+done
+case "$(pwd)" in
+  "${AHW_WORK:-/nowhere}"/demo-*) ;;
+  *) echo "stand-in copilot: started outside a demo's copy: $(pwd)" >&2; exit 4 ;;
+esac
+if [ -z "${DEMO_OWN_CONFIG:-}" ]; then
+  grep -q '"disableBypassPermissionsMode": true' "${COPILOT_HOME:-/nowhere}/settings.json" 2> /dev/null || {
+    echo "stand-in copilot: its configuration can be switched to allow-all" >&2
+    exit 5
+  }
+  grep -q "$(pwd)" "$COPILOT_HOME/config.json" 2> /dev/null || {
+    echo "stand-in copilot: its configuration doesn't trust the copy" >&2
+    exit 6
+  }
+  [ -n "${COPILOT_GITHUB_TOKEN:-}" ] || { echo "stand-in copilot: no sign-in token" >&2; exit 7; }
+fi
+
+echo "stand-in copilot: a run, no model" >&2
+printf '\nA line from the stand-in for Copilot CLI.\n' >> README.md
+exit 0

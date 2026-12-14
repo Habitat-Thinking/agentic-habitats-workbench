@@ -5,9 +5,10 @@ say No agent. Read the three tasks and how each was routed, then watch the floor
 shell cat TASKS.md DECIDE.md
 shell sed '/^#### Step 2.1/,/^#### /s/^\*\*Class\*\*: `Migrate`/**Class**: `Undo`/' plans/species-rename.md > plans/marked-undo.md
 shell sed 's/"2.1": "Migrate"/"2.1": "Undo"/' plans/species-rename.plan.json > plans/marked-undo.plan.json
-shell node .claude/workflow/bin/validate-plan.js plans/marked-undo.md
+shell-fails node .claude/workflow/bin/validate-plan.js plans/marked-undo.md
 shell rm plans/marked-undo.*
 shell node .claude/workflow/bin/validate-plan.js plans/species-rename.md
+expect no-change
 
 run 1 | Run 1 of 3 · by hand · fix the typo on the owner page
 by-hand
@@ -15,16 +16,20 @@ shell grep -rn "Infomation" src/main/resources/messages
 shell sed -i.bak 's/Owner Infomation/Owner Information/' src/main/resources/messages/messages.properties && rm src/main/resources/messages/messages.properties.bak
 shell git --no-pager diff --stat
 shell git --no-pager diff -U0
+expect change
+expect grep ^ownerInformation=Owner.Information$ src/main/resources/messages/messages.properties
 
 run 2 | Run 2 of 3 · one agent · a visit can't be dated before the pet was born
 type A visit can't be dated before the pet was born. Add the rule and a test that proves it.
+expect change
 
 run 3 | Run 3 of 3 · the factory · rename pet type to species, everywhere
 by-hand
 say The factory runs the plan unattended. It may close only Undo steps; the database step is Migrate, so it holds that one for a person. In the recording it ran in a container of its own; here it runs in the copy, on your computer.
-say Claude Code: the first command. Copilot CLI: the next two (the runner signs in with GITHUB_TOKEN from the GitHub CLI). Then the progress, as often as you like, and at the end the handback.
-shell claude --permission-mode acceptEdits -p "/execute plans/species-rename.md"
-shell node .claude/workflow/bin/generate-workflow.js --runner copilot plans/species-rename.md
-shell COPILOT_GITHUB_TOKEN=$(gh auth token) node plans/species-rename.copilot.mjs
-shell node .claude/workflow/bin/show-progress.js plans/species-rename.md
-shell cat plans/species-rename.handback.md
+say Then the progress, as often as you like, and at the end the handback.
+agent-claude claude --permission-mode acceptEdits -p "/execute plans/species-rename.md"
+shell-copilot node .claude/workflow/bin/generate-workflow.js --runner copilot plans/species-rename.md
+agent-copilot COPILOT_GITHUB_TOKEN=$(gh auth token) node plans/species-rename.copilot.mjs
+agent node .claude/workflow/bin/show-progress.js plans/species-rename.md
+agent cat plans/species-rename.handback.md
+expect-live change

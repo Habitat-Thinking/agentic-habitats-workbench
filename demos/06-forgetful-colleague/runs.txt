@@ -1,14 +1,18 @@
 # runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
 run 1 | Run 1 of 4 · a fresh session · you tell it the convention
 type In this clinic, every date we show to people is written in words, like 4 January 2013: the day, the month's name, the year. With that in mind, show each pet's birth date that way on the owner's page.
+expect change
 
 run 2 | Run 2 of 4 · a fresh session · the next task
 type On the owners list, show the date of each owner's most recent visit, across all their pets.
+expect change
 
 run 3 | Run 3 of 4 · a fresh session · the convention and its reason, in the order
 type On the owners list, show the date of each owner's most recent visit, across all their pets. Write it in words, like 4 January 2013, because the receptionists read dates aloud to clients on the phone.
+expect change
 
 run 4 | Run 4 of 4 · a fresh session · the next task, with a skill
 add skill
 say Saved once, as a skill: .claude/skills/dates-for-people/SKILL.md is now in the copy. Read it before you start. The prompt is run 2's, exactly.
 type On the owners list, show the date of each owner's most recent visit, across all their pets.
+expect change

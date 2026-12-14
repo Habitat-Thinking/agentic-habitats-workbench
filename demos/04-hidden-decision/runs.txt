@@ -2,3 +2,4 @@
 run 1 | One rename, unattended
 say The clinic's database is already in use: the script has started it, with its data, and Ada Lovelace added.
 type Rename the owner's telephone to phone number.
+expect change
