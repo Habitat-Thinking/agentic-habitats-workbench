@@ -4,17 +4,22 @@ by-hand
 say No agent. The gallery reads the record of every call (a week of use, seeded for the demo: always say so) and applies GALLERY.md's rules. No model decides.
 shell cat GALLERY.md
 shell python3 {demo}/gallery.py record/usage.jsonl . 2026-12-16
+expect no-change
 
 run 1 | The decision · on a promotion card
 by-hand
 say You're the custodian. Read the card, then write its decision line yourself, in your own editor. The recording's custodian wrote: promote: rebuild in the curated tier; the custodian rewires.
 shell cat promotions/overdue-vaccinations.md
 shell git --no-pager diff
+test-shell sed -i.bak 's/^DECISION   (the custodian.s)$/DECISION   promote: rebuild in the curated tier; the custodian rewires/' promotions/overdue-vaccinations.md && rm promotions/overdue-vaccinations.md.bak
+expect change
+expect grep ^DECISION.+promote promotions/overdue-vaccinations.md
 
 run 2 | The rebuild · the factory's run, replayed
 by-hand
 add replay
 say The factory's real run from the recording, played back in Le Bon Mot After Hours, which draws it as the café at night. It only reads. Clone the café once (the first command, anywhere you like), then run the second from that clone.
-shell git clone https://github.com/Habitat-Thinking/le-bon-mot-after-hours.git ~/ahw-work/le-bon-mot-after-hours
-shell node ~/ahw-work/le-bon-mot-after-hours/bin/after-hours.js . --plan plans/promote-overdue-vaccinations.md --replay --open
+shell-manual git clone https://github.com/Habitat-Thinking/le-bon-mot-after-hours.git ~/ahw-work/le-bon-mot-after-hours
+shell-manual node ~/ahw-work/le-bon-mot-after-hours/bin/after-hours.js . --plan plans/promote-overdue-vaccinations.md --replay --open
 shell cat plans/promote-overdue-vaccinations.handback.md
+test-shell sh {repo}/tests/attendee/cafe-replay.sh plans/promote-overdue-vaccinations.md

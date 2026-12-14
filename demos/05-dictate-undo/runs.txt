@@ -7,3 +7,8 @@ say Answer every question the harness asks by one rule: yes, once, to an edit to
 type In src/main/resources/templates/owners/ownerDetails.html, after the Telephone row, add a row labelled with the message key petCount, showing how many pets the owner has. Change nothing else.
 type Add the line petCount=Number of pets to src/main/resources/messages/messages.properties, and the same line to every other messages file in that folder that already has the key pets. Change nothing else.
 type Run ./mvnw test.
+drive-claude Read Glob Grep Edit(src/main/resources/templates/owners/ownerDetails.html) Edit(src/main/resources/messages/**) Bash(./mvnw test:*)
+drive-copilot write({work}/src/main/resources/templates/owners/ownerDetails.html) write({work}/src/main/resources/messages/**) shell(./mvnw:*)
+expect change
+expect grep petCount src/main/resources/templates/owners/ownerDetails.html
+test-shell git restore --staged --worktree . && git clean -fd && test -z "$(git status --short)" && ./mvnw -q test

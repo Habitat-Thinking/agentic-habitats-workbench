@@ -54,3 +54,6 @@ jmeter.log
 
 ### The factory's scripts, for the demos (bin/ above would leave them out) ###
 !demos/_shared/factory/.claude/workflow/bin/
+
+### What tests/attendee/run.sh leaves behind ###
+tests/attendee/out/

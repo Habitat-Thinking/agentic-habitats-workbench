@@ -1,0 +1,30 @@
+#!/bin/sh
+# A stand-in for Claude Code, for tests/attendee/run.sh: no model, no
+# tokens. It records how it was started, refuses what no demo may ever do,
+# and makes one small change, so the test can see the run kept.
+#
+# STANDIN_LOG names the file it appends to: one line per start, with the
+# harness, the folder and every argument, tab-separated.
+
+{
+  printf 'claude\t%s' "$(pwd)"
+  for _a in "$@"; do printf '\t%s' "$_a"; done
+  printf '\n'
+} >> "${STANDIN_LOG:-/dev/null}"
+
+for _a in "$@"; do
+  case "$_a" in
+    bypassPermissions | --dangerously-skip-permissions | --allow-dangerously-skip-permissions)
+      echo "stand-in claude: refused: $_a" >&2
+      exit 3
+      ;;
+  esac
+done
+case "$(pwd)" in
+  "${AHW_WORK:-/nowhere}"/demo-*) ;;
+  *) echo "stand-in claude: started outside a demo's copy: $(pwd)" >&2; exit 4 ;;
+esac
+
+echo "stand-in claude: a run, no model" >&2
+printf '\nA line from the stand-in for Claude Code.\n' >> README.md
+exit 0

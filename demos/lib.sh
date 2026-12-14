@@ -27,13 +27,41 @@
 #   say <text>              an instruction for you, printed with the card
 #   shell <command>         a command for you to type yourself, outside
 #                           the harness, in the copy
+#   shell-claude <command>  the same, for one harness only (or -copilot)
+#   shell-fails <command>   a command whose refusal is the point: it exits
+#                           with an error, and a test expects it to
+#   shell-manual <command>  a command for you alone: a test never runs it
+#                           (it opens a browser, or waits for you)
+#   agent <command>         a command that starts an agent (or reads what
+#                           one left); agent-claude, agent-copilot for one
+#                           harness. Tests run it only when allowed to spend
 #   by-hand                 this run has no agent: you get a shell in the
 #                           copy instead, and the change is kept the same way
+#
+# And for tests only (tests/attendee/), never printed:
+#
+#   drive-claude <rules>    the rules a headless run uses in place of the
+#                           person's answers (or drive-copilot), for a run
+#                           whose harness asks before everything
+#   test-shell <command>    what a test does in place of the person: write
+#                           the card's decision, undo with git
+#   expect change           the run changes the copy (or: expect no-change)
+#   expect grep <regex> <file>  the copy's file holds a line that matches
+#                           (no spaces in the regex: use . for one)
+#   expect no-change-to <path>  the run changed nothing under the path
+#   expect-live <...>       the same, only when the real harness ran
+#
+# DEMO_DRIVE decides how a run is driven: unset, by a person; "test", by
+# tests/attendee/ with stand-in harnesses (no prompts, no tokens);
+# "headless", by tests/attendee/ with the real harnesses, each prompt sent
+# with -p, in one session. DEMO_TEST_LOG, if set, is where a test's
+# results go, one line each.
 #
 # The copy and your runs live under $AHW_WORK (~/ahw-work by default),
 # outside this repository, so the agent never sees the workshop's files.
 
 AHW_WORK=${AHW_WORK:-$HOME/ahw-work}
+export AHW_WORK
 REPO_ROOT=$(git -C "$DEMOS_DIR" rev-parse --show-toplevel 2> /dev/null) || {
   echo "demo: run this from a git clone of the workbench" >&2
   exit 1
@@ -129,6 +157,11 @@ show_demo() {
         type\ *) printf '    type:  %s\n' "${_l#type }" ;;
         say\ *) printf '    note:  %s\n' "${_l#say }" ;;
         shell\ *) printf '    shell: %s\n' "${_l#shell }" ;;
+        shell-fails\ *) printf '    shell: %s\n' "${_l#shell-fails }" ;;
+        shell-manual\ *) printf '    shell: %s\n' "${_l#shell-manual }" ;;
+        shell-claude\ * | agent-claude\ *) printf '    shell (Claude Code): %s\n' "${_l#* }" ;;
+        shell-copilot\ * | agent-copilot\ *) printf '    shell (Copilot CLI): %s\n' "${_l#* }" ;;
+        agent\ *) printf '    shell: %s\n' "${_l#agent }" ;;
         add\ *) printf '    first: adds %s\n' "${_l#add }" ;;
         apply\ *) printf "    first: puts run %s's change in, uncommitted\n" "${_l#apply }" ;;
         by-hand) printf '    no agent: by hand, in a shell\n' ;;
@@ -249,18 +282,43 @@ EOF
   git -C "$WORK_DIR" reset -q
 
   print_card "$_run" "$_lines" "$_harness" "$_mode_claude" "$_mode_copilot"
+  DEMO_RUN_ID=$_run
+  DEMO_RUN_HARNESS=$_harness
 
-  if [ -n "$_by_hand" ]; then
-    printf '\033[1mA shell in the copy.\033[0m Type the commands above, then exit (Ctrl-D) to keep the change.\n\n'
-    (cd "$WORK_DIR" && PS1="$DEMO_SLUG \$ " ${SHELL:-/bin/sh} -i)
-  else
-    printf 'Press Enter to start %s in the copy, or Ctrl-C to stop. ' "$(harness_name "$_harness")"
-    read -r _a
-    start_harness "$_harness" "$_mode_claude" "$_mode_copilot" "$_claude_allow" "$_claude_deny" "$_copilot_allow"
-  fi
+  case "${DEMO_DRIVE:-}" in
+    "")
+      if [ -n "$_by_hand" ]; then
+        printf '\033[1mA shell in the copy.\033[0m Type the commands above, then exit (Ctrl-D) to keep the change.\n\n'
+        (cd "$WORK_DIR" && PS1="$DEMO_SLUG \$ " ${SHELL:-/bin/sh} -i)
+      else
+        printf 'Press Enter to start %s in the copy, or Ctrl-C to stop. ' "$(harness_name "$_harness")"
+        read -r _a
+        start_harness "$_harness" "$_mode_claude" "$_mode_copilot" "$_claude_allow" "$_claude_deny" "$_copilot_allow"
+      fi
+      ;;
+    test | headless)
+      # The commands the person types in the copy: before the harness, or
+      # instead of it.
+      run_card_commands "$_lines" "$_harness"
+      [ -n "$_by_hand" ] && run_test_shell "$_lines"
+      if [ -z "$_by_hand" ]; then
+        if [ "$DEMO_DRIVE" = headless ]; then
+          drive_headless "$_lines" "$_harness" "$_mode_claude" "$_mode_copilot" "$_claude_allow" "$_claude_deny" "$_copilot_allow"
+        else
+          start_harness "$_harness" "$_mode_claude" "$_mode_copilot" "$_claude_allow" "$_claude_deny" "$_copilot_allow" < /dev/null
+          test_note $? "the harness started and exited" ""
+        fi
+      fi
+      ;;
+    *) die "DEMO_DRIVE is test or headless, not '$DEMO_DRIVE'" ;;
+  esac
 
   keep_run "$_run" "$_harness" "$_base"
   command -v demo_after_run > /dev/null 2>&1 && demo_after_run "$_run" "$_harness"
+  if [ -n "${DEMO_DRIVE:-}" ]; then
+    [ -z "$_by_hand" ] && run_test_shell "$_lines"
+    check_expectations "$_lines" "$_harness" "$_by_hand"
+  fi
   _next=$(run_ids | awk -v id="$_run" 'f { print; exit } $0 == id { f = 1 }')
   printf '\n'
   if [ -n "$_next" ]; then
@@ -290,9 +348,10 @@ print_card() {
     done
     printf '    Then exit the harness (/exit). Don'"'"'t type anything else.\n\n'
   fi
-  if printf '%s\n' "$2" | grep -q '^shell '; then
+  _cmds=$(card_commands "$2" "$3" print)
+  if [ -n "$_cmds" ]; then
     printf '    In the copy, yourself:\n\n'
-    printf '%s\n' "$2" | sed -n 's/^shell //p' | sed "s|{demo}|$DEMO_FOLDER|g; s|{repo}|$REPO_ROOT|g" | while IFS= read -r _c; do
+    printf '%s\n' "$_cmds" | while IFS='	' read -r _k _c; do
       printf '      \033[33m$ %s\033[0m\n' "$_c"
     done
     printf '\n'
@@ -303,6 +362,185 @@ print_card() {
   esac
   dim "    In $WORK_DIR, as recorded: $(harness_name "$3"), permission mode $_m."
   printf '\n'
+}
+
+# card_commands <lines> <harness> print|test|headless: the commands a
+# run's card gives the person, for this harness, one a line, as
+# "kind<TAB>command", with {demo} and {repo} filled in. "print" gives
+# every one the card shows; "test" leaves out what a test mustn't run
+# (agents, and commands for a person alone); "headless" adds the agents.
+card_commands() {
+  printf '%s\n' "$1" | awk -v h="$2" -v want="$3" '
+    {
+      kind = $1; cmd = $0; sub(/^[^ ]+ /, "", cmd)
+      if (kind == "shell-" h) kind = "shell"
+      else if (kind == "agent-" h) kind = "agent"
+      else if (kind ~ /^(shell|agent)-(claude|copilot)$/) next
+      if (kind != "shell" && kind != "shell-fails" && kind != "shell-manual" && kind != "agent") next
+      if (want == "test" && (kind == "agent" || kind == "shell-manual")) next
+      if (want == "headless" && kind == "shell-manual") next
+      print kind "\t" cmd
+    }' | sed "s|{demo}|$DEMO_FOLDER|g; s|{repo}|$REPO_ROOT|g"
+}
+
+# test_note <status> <check> <detail>: one result, for tests/attendee/.
+# A status of 0 is a pass; WARN and SKIP are as named; anything else fails.
+test_note() {
+  case "$1" in
+    0 | PASS) _st=PASS ;;
+    WARN | SKIP) _st=$1 ;;
+    *) _st=FAIL ;;
+  esac
+  printf '  %s  %s%s\n' "$_st" "$2" "${3:+ ($3)}"
+  [ -n "${DEMO_TEST_LOG:-}" ] &&
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$_st" "$DEMO_ID" "${DEMO_RUN_ID:-}" "${DEMO_RUN_HARNESS:-}" "$2" "$3" >> "$DEMO_TEST_LOG"
+  return 0
+}
+
+# run_card_commands <lines> <harness>: in a test, type the card's
+# commands, in the copy, in order, as the person would.
+run_card_commands() {
+  card_commands "$1" "$2" "$DEMO_DRIVE" | while IFS='	' read -r _k _c; do
+    printf '%s $ %s\n' "$DEMO_SLUG" "$_c"
+    (cd "$WORK_DIR" && sh -c "$_c") > "$RUNS_DIR/last-command.txt" 2>&1
+    _rc=$?
+    sed 's/^/    /' "$RUNS_DIR/last-command.txt" | tail -n 15
+    case "$_k" in
+      shell-fails) [ "$_rc" -ne 0 ] && test_note 0 "refused, as the card says: $_c" "" || test_note 1 "refused, as the card says: $_c" "it exited 0" ;;
+      *) test_note "$_rc" "ran: $_c" "${_rc#0}" ;;
+    esac
+  done
+}
+
+# run_test_shell <lines>: what a test does in place of the person.
+run_test_shell() {
+  printf '%s\n' "$1" | sed -n 's/^test-shell //p' | sed "s|{demo}|$DEMO_FOLDER|g; s|{repo}|$REPO_ROOT|g" | while IFS= read -r _c; do
+    (cd "$WORK_DIR" && sh -c "$_c") > "$RUNS_DIR/last-command.txt" 2>&1
+    _rc=$?
+    sed 's/^/    /' "$RUNS_DIR/last-command.txt" | tail -n 15
+    test_note "$_rc" "in place of the person: $_c" ""
+  done
+}
+
+# check_expectations <lines> <harness> <by-hand>: the run's expect lines.
+# With a stand-in harness, only a by-hand run's expectations are tested
+# (the stand-in's change says nothing about the demo). With a real one, a
+# miss is a warning: a model's run may differ, and that's the point.
+check_expectations() {
+  _kept="$RUNS_DIR/$DEMO_RUN_ID-$2.diff"
+  printf '%s\n' "$1" | awk -v d="$DEMO_DRIVE" '/^expect / { sub(/^expect /, ""); print } d == "headless" && /^expect-live / { sub(/^expect-live /, ""); print }' | while IFS= read -r _e; do
+    if [ -z "$3" ] && [ "$DEMO_DRIVE" = test ]; then
+      continue
+    fi
+    _miss=1
+    [ -z "$3" ] && _miss=WARN
+    case "$_e" in
+      change) [ -s "$_kept" ] && test_note 0 "expect: a change" "" || test_note "$_miss" "expect: a change" "the run changed nothing" ;;
+      no-change) [ -s "$_kept" ] && test_note "$_miss" "expect: no change" "the run changed the copy" || test_note 0 "expect: no change" "" ;;
+      no-change-to\ *)
+        _path=${_e#no-change-to }
+        if grep -q "^diff --git a/$_path" "$_kept" 2> /dev/null; then test_note "$_miss" "expect: nothing changed under $_path" "it changed"; else test_note 0 "expect: nothing changed under $_path" ""; fi
+        ;;
+      grep\ *)
+        set -- ${_e#grep }
+        _re=$1
+        _file=$2
+        grep -Eq -- "$_re" "$WORK_DIR/$_file" 2> /dev/null && test_note 0 "expect: $_file matches $_re" "" || test_note "$_miss" "expect: $_file matches $_re" "no line matches"
+        ;;
+      *) test_note 1 "expect: $_e" "unknown expectation" ;;
+    esac
+  done
+}
+
+# drive_headless <lines> <harness> <claude mode> <copilot mode> <claude
+# allow> <claude deny> <copilot allow>: the run, with the real harness,
+# each prompt sent with -p, every prompt after the first continuing the
+# same session. A harness that would ask the person asks no one here, so
+# a run whose mode asks before everything uses its drive- rules instead:
+# the person's answers, written down.
+drive_headless() {
+  _dc=$(printf '%s\n' "$1" | sed -n 's/^drive-claude //p')
+  _dp=$(printf '%s\n' "$1" | sed -n 's/^drive-copilot //p')
+  _i=0
+  printf '%s\n' "$1" | sed -n 's/^type //p' > "$RUNS_DIR/prompts.txt"
+  _n=$(wc -l < "$RUNS_DIR/prompts.txt" | tr -d ' ')
+  while [ "$_i" -lt "$_n" ]; do
+    _i=$((_i + 1))
+    _p=$(sed -n "${_i}p" "$RUNS_DIR/prompts.txt")
+    _out="$RUNS_DIR/$DEMO_RUN_ID-$2.headless-$_i.txt"
+    printf '%s · prompt %s of %s: %s\n' "$(harness_name "$2")" "$_i" "$_n" "$_p"
+    (
+      cd "$WORK_DIR" || exit 1
+      case "$2" in
+        claude)
+          _allow=$5
+          [ -n "$_dc" ] && _allow=$_dc
+          _allow=$(printf '%s' "$_allow" | sed "s|{work}|$WORK_DIR|g")
+          _deny=$(printf '%s' "$6" | sed "s|{work}|$WORK_DIR|g")
+          _mode=$3
+          [ "$_mode" = manual ] && _mode=dontAsk
+          set -- -p "$_p" --permission-mode "$_mode"
+          [ "$_i" -gt 1 ] && set -- "$@" --continue
+          [ -n "$_allow" ] && set -- "$@" --allowedTools "$_allow"
+          [ -n "$_deny" ] && set -- "$@" --disallowedTools "$_deny"
+          [ -n "${DEMO_MODEL_CLAUDE:-}" ] && set -- "$@" --model "$DEMO_MODEL_CLAUDE"
+          if [ -n "$CLAUDE_ARGS" ]; then
+            # shellcheck disable=SC2046
+            set -- "$@" $(printf '%s' "$CLAUDE_ARGS" | sed "s|{demo}|$DEMO_FOLDER|g; s|{work}|$WORK_DIR|g")
+          fi
+          if [ -n "${DEMO_CLEAN:-}" ]; then
+            CLAUDE_CONFIG_DIR="$AHW_WORK/.claude-clean"
+            export CLAUDE_CONFIG_DIR
+          fi
+          timeout_run claude "$@"
+          ;;
+        copilot)
+          _rules=$7
+          [ -n "$_dp" ] && _rules=$_dp
+          _mode=$4
+          [ "$_mode" = interactive ] && _mode=autopilot
+          [ "$_i" -eq 1 ] && { copilot_home "$_mode" || exit 1; }
+          COPILOT_HOME="$AHW_WORK/.copilot-$DEMO_SLUG"
+          export COPILOT_HOME
+          if [ -z "${COPILOT_GITHUB_TOKEN:-}" ]; then
+            COPILOT_GITHUB_TOKEN=$(gh auth token 2> /dev/null)
+            export COPILOT_GITHUB_TOKEN
+          fi
+          set -- -p "$_p" --mode "$_mode" --no-ask-user
+          [ "$_i" -gt 1 ] && set -- "$@" --continue
+          for _rule in $_rules; do
+            set -- "$@" --allow-tool "$(printf '%s' "$_rule" | sed "s|{work}|$WORK_DIR|g")"
+          done
+          [ -n "${DEMO_MODEL_COPILOT:-}" ] && set -- "$@" --model "$DEMO_MODEL_COPILOT"
+          timeout_run copilot "$@"
+          ;;
+      esac
+    ) > "$_out" 2>&1
+    _rc=$?
+    tail -n 12 "$_out" | sed 's/^/    /'
+    test_note "$_rc" "prompt $_i of $_n answered" "${_rc#0}"
+  done
+}
+
+# timeout_run <command...>: run it, stopping it after DEMO_TIMEOUT seconds
+# (20 minutes by default), whatever the platform has for timeouts.
+timeout_run() {
+  "$@" &
+  _pid=$!
+  _limit=${DEMO_TIMEOUT:-1200}
+  _t=0
+  while kill -0 "$_pid" 2> /dev/null; do
+    sleep 2
+    _t=$((_t + 2))
+    if [ "$_t" -ge "$_limit" ]; then
+      kill "$_pid" 2> /dev/null
+      sleep 2
+      kill -9 "$_pid" 2> /dev/null
+      echo "stopped after $_limit s"
+      return 124
+    fi
+  done
+  wait "$_pid"
 }
 
 harness_name() {
