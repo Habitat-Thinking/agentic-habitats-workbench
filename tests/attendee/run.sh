@@ -37,7 +37,7 @@
 #             down). The factory runs for real. Tokens, and time: about two
 #             hours for both harnesses.
 #   persona   each harness, as an attendee, reads the pages and follows
-#             what it may (persona.md), and writes a report of what would
+#             what it may (persona.txt), and writes a report of what would
 #             stop or slow one. Tokens.
 #
 # Everything happens under tests/attendee/out/<time>/, which git ignores:
@@ -274,7 +274,7 @@ persona() {
     command -v "$_h" > /dev/null 2>&1 || { note SKIP - - "$_h" "the persona" "$_h isn't installed"; continue; }
     _dir="$OUT/persona-$_h"
     git clone -q "$CLONE" "$_dir"
-    _prompt=$(cat "$CLONE/tests/attendee/persona.md")
+    _prompt=$(cat "$CLONE/tests/attendee/persona.txt")
     _real=$(PATH=$ORIG_PATH command -v "$_h")
     _token=""
     [ "$_h" = copilot ] && _token=${COPILOT_GITHUB_TOKEN:-$(PATH=$ORIG_PATH gh auth token 2> /dev/null)}

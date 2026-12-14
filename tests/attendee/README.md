@@ -11,7 +11,7 @@ It is for whoever runs the workshop, before the day: after any change to the dem
 | `docs` | Every link, path and command the pages give points at something real; every demo's runs read; nothing private is published (`check_docs.py`) | Nothing |
 | `stand-in` | The attendee's day, with stand-ins for Claude Code, Copilot CLI and the GitHub CLI (`stand-in/`): the readiness check, a clean copy, the world, then every run of every demo. By-hand commands run for real (the floor's refusal, the typo, the gallery, the café's replay); each harness is started the way the recording started it, and the stand-in checks it was (the copy, the mode, no allow-all, Copilot's fresh configuration) | Minutes; Docker if running |
 | `live` | The same with the real harnesses. Each prompt is sent with `-p`, every prompt after the first continuing the same session. A run whose harness asks before everything uses its `drive-` rules: the person's answers, written down. The factory runs for real | Your plans' tokens; about two hours for both harnesses |
-| `persona` | Each harness, as an attendee who has never seen the workbench, reads the pages and follows what it may (`persona.md`), then writes a report: blockers, what's confusing, small fixes | Your plans' tokens |
+| `persona` | Each harness, as an attendee who has never seen the workbench, reads the pages and follows what it may (`persona.txt`), then writes a report: blockers, what's confusing, small fixes | Your plans' tokens |
 
 `docs` runs first in every level.
 
