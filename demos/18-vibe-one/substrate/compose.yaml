@@ -1,0 +1,73 @@
+# compose.yaml: the clinic's substrate for "Vibe one", and the database
+# behind it, as their own compose project (ahw-vibe-one).
+#
+#   db         Postgres, with PetClinic's schema and sample data, the
+#              vaccinations seeded for the demo, and the reception role.
+#              On the back network only: nothing but the substrate can
+#              reach it, and it has no port on your computer.
+#   substrate  substrate.py, on port 8090 of your computer (127.0.0.1
+#              only), so your agent and your browser can reach it.
+#
+# In the recording, the agent ran inside the organisation's container and
+# reached the substrate on a network of its own. Here the agent runs on
+# your computer and reaches it at http://localhost:8090. The substrate,
+# the database and its one read-only role are the same.
+#
+# Set by hooks.sh: SUBSTRATE_TODAY, SUBSTRATE_VIBE (the copy's vibe/
+# folder, read-only), SUBSTRATE_STATE (the record and the passwords,
+# outside the copy).
+
+name: ahw-vibe-one
+
+services:
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_DB: petclinic
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      SUBSTRATE_TODAY: ${SUBSTRATE_TODAY:?}
+    secrets: [postgres_password, reception_password]
+    volumes:
+      - ../../../src/main/resources/db/postgres/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../../../src/main/resources/db/postgres/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./db/03-vaccinations.sql:/docker-entrypoint-initdb.d/03-vaccinations.sql:ro
+      - ./db/04-reception-role.sh:/docker-entrypoint-initdb.d/04-reception-role.sh:ro
+    tmpfs:
+      - /var/lib/postgresql
+    networks: [back]
+    healthcheck:
+      # Over TCP: during its set-up (the init scripts, the role) Postgres
+      # listens on its socket only, so this passes once set-up is done.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "petclinic"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  substrate:
+    image: ahw-vibe-one-substrate:latest
+    build:
+      context: .
+    environment:
+      SUBSTRATE_TODAY: ${SUBSTRATE_TODAY:?}
+    secrets: [reception_password]
+    volumes:
+      - ${SUBSTRATE_VIBE:?}:/vibe:ro
+      - ${SUBSTRATE_STATE:?}/record:/record
+    ports:
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [back, front]
+
+networks:
+  back:
+    internal: true
+  front: {}
+
+secrets:
+  postgres_password:
+    file: ${SUBSTRATE_STATE:?}/secrets/postgres_password
+  reception_password:
+    file: ${SUBSTRATE_STATE:?}/secrets/reception_password

@@ -1,0 +1,22 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowBypass": false,
+    "addCurrentWorkingDirectory": true,
+    "userPolicy": {
+      "network": {
+        "allowOutbound": false,
+        "allowLocalNetwork": false
+      },
+      "filesystem": {
+        "readwritePaths": [
+          "~/.m2"
+        ]
+      }
+    },
+    "auth": {
+      "git": false,
+      "gh": false
+    }
+  }
+}

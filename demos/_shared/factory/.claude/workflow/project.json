@@ -1,0 +1,7 @@
+{
+	"verification": {
+		"test": { "command": "./mvnw -q -o test", "scope": "-Dtest={names}" },
+		"lint": null
+	},
+	"gate": { "serial": "workflow-serial-gate", "final": "workflow-final-gate" }
+}

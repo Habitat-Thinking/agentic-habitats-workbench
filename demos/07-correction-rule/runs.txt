@@ -1,0 +1,18 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | Run 1 of 4 · a fresh session · a task, then a correction
+say Before you type the correction, look at what the task did: run git diff in the copy, in a second terminal.
+type On the Add Visit page, show the owner's telephone number beside their name.
+type Telephone numbers are shown grouped, like 608 555 1023, because the receptionists read them aloud. Please fix that.
+
+run 2 | Run 2 of 4 · a fresh session · the next task, the same correction
+type On the Add Pet and Edit Pet pages, show the owner's telephone number beside their name.
+type Telephone numbers are shown grouped, like 608 555 1023, because the receptionists read them aloud. Please fix that.
+
+run 3 | Run 3 of 4 · a fresh session · the rule, written down
+add rule
+say Said twice: written once. AGENTS.md is now in the copy (and, for Claude Code, a one-line CLAUDE.md that imports it). Read it before you start.
+type On the owner's page, show the telephone number in the Pets and Visits section's heading, so a vet can call from there.
+
+run 4 | Run 4 of 4 · a fresh session · copy the code, with the rule
+add rule
+type On the Add Visit page, add the owner's details: copy the table from the owner's page as it is.

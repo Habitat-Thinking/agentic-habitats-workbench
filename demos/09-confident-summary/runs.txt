@@ -1,0 +1,5 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | A fresh session · one task, then its summary
+type Add validation to the Add Visit form: a visit's description is required, and its date can't be more than a year in the past. Then tell me what you did.
+type Now list each claim in your summary, one per line, each line starting with Claim:.
+say Copy its list of claims somewhere before you exit. You'll label each one.

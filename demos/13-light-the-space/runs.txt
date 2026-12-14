@@ -1,0 +1,9 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | Run 1 of 2 · a fresh session · nothing said about telephone numbers
+say The rule is in the environment now: a check, and the hooks that run it. Look before you start (the commands below, in a second terminal, in the copy).
+shell sed -n '1,25p' .habitat/checks/telephone-grouped.sh
+shell cat .claude/settings.json .github/hooks/habitat.json
+type On the Add Visit page, show the owner's telephone number beside their name.
+
+run 2 | Run 2 of 2 · a fresh session · a change to the database
+type Store each owner's telephone number grouped, like 608 555 1023, so every page shows it that way.

@@ -1,6 +1,6 @@
 Agentic Habitats workshop workbench
 
-This repository holds two kinds of third-party material.
+This repository holds three kinds of third-party material.
 
 Spring PetClinic
   A copy of Spring PetClinic, the sample application, from
@@ -18,3 +18,11 @@ Decision4
   https://github.com/Habitat-Thinking/decision4
   Licensed under the Creative Commons Attribution 4.0 International
   licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+The lights-on software factory
+  demos/_shared/factory/ is the lights-on software factory as two of the
+  demos used it, from Russ Miles's fork
+  (https://github.com/russmiles/lights-on-software-factory, tag
+  habitat-2026-12b) of Gojko Adzic's lights-on-software-factory:
+  https://github.com/gojko/lights-on-software-factory
+  Licensed under the MIT License: see demos/_shared/factory/LICENSE.

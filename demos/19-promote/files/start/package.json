@@ -1,0 +1,6 @@
+{
+	"name": "petclinic-curated",
+	"private": true,
+	"type": "module",
+	"description": "The curated tier's JavaScript: ES modules, tested with the factory's own jest and eslint"
+}

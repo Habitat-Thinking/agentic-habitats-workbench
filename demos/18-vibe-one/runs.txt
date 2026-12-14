@@ -1,0 +1,4 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | On reception · a tool above the line
+say The clinic's substrate is up, at http://localhost:8090: read-only views, and a record of every call. You're on reception, and you don't write code.
+type I'm on reception. Every morning I need a page that shows which pets are overdue their vaccinations, with the owner's name and phone number, so I can ring them. When I've rung someone, I need to mark it in the clinic's records so the vets can see it too.

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      { "type": "command", "matcher": "edit|create", "bash": "sh .habitat/checks/hook.sh copilot before database-scripts" }
+    ],
+    "postToolUse": [
+      { "type": "command", "matcher": "edit|create", "bash": "sh .habitat/checks/hook.sh copilot after telephone-grouped" }
+    ]
+  }
+}

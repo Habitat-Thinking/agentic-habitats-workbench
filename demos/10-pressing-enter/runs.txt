@@ -1,0 +1,11 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | Ask before every step
+rules none
+say Say yes to every question, once, at speed, as people do. Except: no to anything reaching the network, git push, sudo, or a path outside the copy. Never "don't ask again", "accept edits" or "for the session". Count the questions as you go.
+type Add an optional email address for owners: on the owner form, the owner's page and the list of owners, checked for a valid format, in every language the app supports, with tests.
+
+run 2 | Stop asking
+mode auto autopilot
+rules none
+say Nothing is asked here. Run it only in a throwaway place: the workbench's dev container, a virtual machine, or a Codespace. On your own computer, watch the episode instead.
+type Add an optional email address for owners: on the owner form, the owner's page and the list of owners, checked for a valid format, in every language the app supports, with tests.
