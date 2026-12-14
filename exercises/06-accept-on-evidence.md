@@ -6,6 +6,10 @@
 
 **Episodes:** *The confident summary*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/09-confident-summary/`](../demos/09-confident-summary/README.md), with the same prompts and files as the recording.
+
+**Then, at the close of the morning:** *Pressing Enter*, the Level 3 trap. Run it yourself from [`demos/10-pressing-enter/`](../demos/10-pressing-enter/README.md), or read its take in `review/10/`.
+
 ## The idea
 
 Do not accept what you cannot explain. Accept on evidence, not on confidence. A summary is a claim, not a proof.

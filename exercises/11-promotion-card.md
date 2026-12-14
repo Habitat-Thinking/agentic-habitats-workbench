@@ -8,6 +8,8 @@
 
 **Episodes:** *Promote by rebuilding*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/19-promote/`](../demos/19-promote/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 **Promotion is a rebuild, not a move.** Moving a tool below the line moves code nobody there has read. Rebuilding makes code a custodian can answer for, proven against the prototype's own examples. A custodian must understand what they will answer for: accountability must not exceed comprehension, below the line as well as above it.
@@ -40,6 +42,8 @@ You have a harness, and your tool from step 10.
 ## Work it, or Review it
 
 Write the card for the page in `review/18/<harness>/`, from what's there: `page.md` is what it shows, and `record.md` is the start of its evidence. What would you need to see before you'd promote it?
+
+Then compare with the demo's own promotion, in `review/19/<harness>/`: the gallery's flag, the custodian's card, the rebuild, and the step held for a person.
 
 ## Ask the room
 

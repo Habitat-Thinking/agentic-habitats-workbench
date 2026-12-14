@@ -6,6 +6,8 @@
 
 **Episodes:** *The container says no*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/11-container/`](../demos/11-container/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 This morning was spent *in* the system: collaborating, one inhabitant among people and agents. This afternoon is spent *on* it: tending the place every inhabitant works inside. Working in the system fixes this run. Working on it fixes every run after. (A common paraphrase of W. Edwards Deming.)

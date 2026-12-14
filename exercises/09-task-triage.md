@@ -6,6 +6,8 @@
 
 **Episodes:** *Three tasks, three modes*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/16-three-modes/`](../demos/16-three-modes/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 **The levels are a repertoire, not a ladder.** Be capable of every level, and choose one for each task, and for each stage of a task:

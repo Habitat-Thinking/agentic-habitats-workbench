@@ -8,6 +8,8 @@
 
 **Episodes:** *Correction becomes rule*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/07-correction-rule/`](../demos/07-correction-rule/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 Split the what from the how. Turn every correction into a rule, with its reason, and write the rules where the whole team can see them: the whole team trains one junior, instead of each of you training your own.

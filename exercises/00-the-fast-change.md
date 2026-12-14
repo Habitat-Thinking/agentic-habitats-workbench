@@ -9,6 +9,8 @@
 | Claude Code | <https://youtu.be/I0XtgJTPEK4> |
 | Copilot CLI | <https://youtu.be/624X-SOUIuA> |
 
+**Run the demo yourself:** [`demos/01-fast-change/`](../demos/01-fast-change/README.md), with the same prompts and files as the recording.
+
 ## Everyone, whatever your track
 
 Do these in this order. They matter more than the code.

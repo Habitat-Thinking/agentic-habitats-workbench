@@ -9,6 +9,8 @@
 | Claude Code | <https://youtu.be/snmMkaXED10> |
 | Copilot CLI | <https://youtu.be/1uSyL6Py9ik> |
 
+**Run the demo yourself:** [`demos/04-hidden-decision/`](../demos/04-hidden-decision/README.md), with the same prompts and files as the recording.
+
 ## The question
 
 Decision4 asks one question of every decision:

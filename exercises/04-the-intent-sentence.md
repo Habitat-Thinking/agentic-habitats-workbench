@@ -8,6 +8,8 @@
 
 **Episodes:** *The forgetful colleague*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/06-forgetful-colleague/`](../demos/06-forgetful-colleague/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 *Nemo dat quod non habet:* no one gives what they do not have. The agent has only what you give it, and a fresh session has been given nothing: not the convention you told it ten minutes ago, and not the reason behind it.
