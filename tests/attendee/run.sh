@@ -131,6 +131,7 @@ demos_in_scope() {
 # expected_mode <demo> <run> <harness>: the mode the run's harness starts in.
 expected_mode() {
   (
+    _for=$3
     MODE_CLAUDE=default MODE_COPILOT=interactive
     . "$(ls -d demos/"$1"-*/)demo.conf"
     _m=$(awk -v id="$2" '/^run / { split($0, a, "|"); r = a[1]; sub(/^run /, "", r); gsub(/ /, "", r); on = (r == id); next } on && /^mode / { print $2, $3 }' "$(ls -d demos/"$1"-*/)runs.txt")
@@ -139,7 +140,7 @@ expected_mode() {
       MODE_CLAUDE=$1
       MODE_COPILOT=$2
     fi
-    case "$3" in claude) echo "$MODE_CLAUDE" ;; copilot) echo "$MODE_COPILOT" ;; esac
+    case "$_for" in claude) echo "$MODE_CLAUDE" ;; copilot) echo "$MODE_COPILOT" ;; esac
   )
 }
 
