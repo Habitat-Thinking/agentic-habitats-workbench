@@ -1,0 +1,9 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | Before anything: the way back, then one step at a time
+shell git status --short
+shell git log --oneline -1
+say First, in a second terminal, in the copy: the two commands below. Nothing changed, and the commit you'd go back to.
+say Answer every question the harness asks by one rule: yes, once, to an edit to ownerDetails.html or to a file in src/main/resources/messages/, and to the command ./mvnw test. No to anything else. Never "don't ask again", never "accept edits", never "for the session".
+type In src/main/resources/templates/owners/ownerDetails.html, after the Telephone row, add a row labelled with the message key petCount, showing how many pets the owner has. Change nothing else.
+type Add the line petCount=Number of pets to src/main/resources/messages/messages.properties, and the same line to every other messages file in that folder that already has the key pets. Change nothing else.
+type Run ./mvnw test.

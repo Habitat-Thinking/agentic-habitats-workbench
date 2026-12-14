@@ -51,3 +51,6 @@ _site/
 ### JMeter ###
 jmeter.log
 *.jtl
+
+### The factory's scripts, for the demos (bin/ above would leave them out) ###
+!demos/_shared/factory/.claude/workflow/bin/

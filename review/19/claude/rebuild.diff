@@ -1,0 +1,1069 @@
+diff --git a/curated/overdue-vaccinations/OWNERS b/curated/overdue-vaccinations/OWNERS
+new file mode 100644
+index 0000000..2825ca8
+--- /dev/null
++++ b/curated/overdue-vaccinations/OWNERS
+@@ -0,0 +1 @@
++custodian of overdue-vaccinations
+diff --git a/curated/overdue-vaccinations/README.md b/curated/overdue-vaccinations/README.md
+new file mode 100644
+index 0000000..ad33315
+--- /dev/null
++++ b/curated/overdue-vaccinations/README.md
+@@ -0,0 +1,20 @@
++# overdue-vaccinations
++
++Reception's list of overdue vaccinations, longest overdue first, with each owner's phone number.
++
++- **Owner**: see `OWNERS`.
++- **Origin**: rebuilt from `vibe/overdue-vaccinations/` (card `promotions/overdue-vaccinations.md`).
++- **Examples**: `examples/overdue-vaccinations/`, captured from the prototype. They say what the tool must show.
++
++## Verify
++
++From the project root:
++
++```sh
++jest curated/overdue-vaccinations/overdue.test.js
++node examples/check.mjs overdue-vaccinations
++```
++
++## Out of scope
++
++Writing to the clinic's records (such as "mark as called") is out of scope. It needs an approved action, a decision of its own.
+diff --git a/curated/overdue-vaccinations/index.html b/curated/overdue-vaccinations/index.html
+new file mode 100644
+index 0000000..709aaed
+--- /dev/null
++++ b/curated/overdue-vaccinations/index.html
+@@ -0,0 +1,29 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Overdue vaccinations</title>
++<style>
++  body { font: 16px/1.4 system-ui, sans-serif; margin: 2rem auto; max-width: 56rem; padding: 0 1rem; color: #222; }
++  h1 { margin-bottom: .25rem; }
++  .sub { color: #555; margin-top: 0; }
++  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
++  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #ddd; }
++  th { background: #f3f3f3; }
++  .days { color: #b00020; font-weight: 600; }
++  #msg { margin-top: 1rem; }
++  @media print { body { margin: 0; } }
++</style>
++</head>
++<body>
++<h1>Overdue vaccinations</h1>
++<p class="sub" id="sub">Loading…</p>
++<table id="tbl" hidden>
++  <thead><tr><th>Owner</th><th>Phone</th><th>Pet</th><th>Vaccination</th><th>Due</th><th>Overdue</th></tr></thead>
++  <tbody></tbody>
++</table>
++<p id="msg"></p>
++<script type="module" src="/curated/overdue-vaccinations/page.js"></script>
++</body>
++</html>
+diff --git a/curated/overdue-vaccinations/overdue.js b/curated/overdue-vaccinations/overdue.js
+new file mode 100644
+index 0000000..fcda04f
+--- /dev/null
++++ b/curated/overdue-vaccinations/overdue.js
+@@ -0,0 +1,63 @@
++const MS_PER_DAY = 86_400_000;
++
++const text = (value) => String(value ?? '');
++
++const digitsOf = (phone) => text(phone).replace(/\D/g, '');
++
++const utcMidnight = (date) => Date.parse(`${date}T00:00:00Z`);
++
++export function requireOk(response) {
++	if (!response.ok) {
++		throw new Error('HTTP ' + response.status);
++	}
++	return response;
++}
++
++export function sortByDueDate(rows) {
++	return [...rows].sort((a, b) => text(a.due_date).localeCompare(text(b.due_date)));
++}
++
++export function daysOverdue(dueDate, today) {
++	return Math.round((utcMidnight(today) - utcMidnight(dueDate)) / MS_PER_DAY);
++}
++
++export function formatDays(days) {
++	return days === 1 ? '1 day' : `${days} days`;
++}
++
++export function formatPhone(phone) {
++	const digits = digitsOf(phone);
++	if (digits.length !== 10) {
++		return phone ?? '';
++	}
++	return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
++}
++
++export function telHref(phone) {
++	return `tel:${digitsOf(phone)}`;
++}
++
++export function summaryLine(count, today) {
++	return `${count} overdue as of ${today}, longest overdue first.`;
++}
++
++export function listState(view) {
++	const rows = sortByDueDate(view.rows).map((row) => ({
++		owner: text(row.owner),
++		phone: text(formatPhone(row.phone)),
++		phoneHref: telHref(row.phone),
++		pet: `${text(row.pet)} (${text(row.kind)})`,
++		vaccination: text(row.vaccination),
++		due: text(row.due_date),
++		overdue: row.due_date == null ? '' : formatDays(daysOverdue(row.due_date, view.today))
++	}));
++	return {
++		summary: summaryLine(rows.length, view.today),
++		rows,
++		message: rows.length === 0 ? 'Nobody is overdue today.' : ''
++	};
++}
++
++export function errorState(error) {
++	return { summary: '', message: 'Could not load the list: ' + error.message };
++}
+diff --git a/curated/overdue-vaccinations/overdue.test.js b/curated/overdue-vaccinations/overdue.test.js
+new file mode 100644
+index 0000000..11dbb5d
+--- /dev/null
++++ b/curated/overdue-vaccinations/overdue.test.js
+@@ -0,0 +1,105 @@
++import { readFileSync } from 'node:fs';
++import { errorState, listState, requireOk } from './overdue.js';
++
++const read = (name, file) =>
++	readFileSync(new URL(`../../examples/overdue-vaccinations/${name}/${file}`, import.meta.url), 'utf8');
++
++const linesBetween = (lines, start, end) =>
++	lines
++		.slice(lines.indexOf(start) + 1, end === undefined ? lines.length : lines.indexOf(end))
++		.map((line) => line.trim())
++		.filter(Boolean);
++
++const readCase = (name) => {
++	const shows = read(name, 'shows.txt').split('\n');
++	return {
++		view: JSON.parse(read(name, 'view.json')),
++		status: Number(read(name, 'view.status').trim()),
++		text: linesBetween(shows, 'text:', 'links:'),
++		links: linesBetween(shows, 'links:')
++	};
++};
++
++const thrownBy = (action) => {
++	try {
++		action();
++	} catch (error) {
++		return error;
++	}
++	return undefined;
++};
++
++const rowLine = ({ owner, phone, pet, vaccination, due, overdue }) =>
++	[owner, phone, pet, vaccination, due, overdue].join(' | ');
++
++const linkLine = ({ phone, phoneHref }) => `${phone} -> ${phoneHref}`;
++
++const rowFor = (changes) => ({
++	pet: 'Leo',
++	kind: 'cat',
++	vaccination: 'Rabies',
++	due_date: '2026-12-01',
++	owner: 'George Franklin',
++	phone: '6085551023',
++	...changes
++});
++
++const listOf = (...rows) => listState({ today: '2026-12-16', rows });
++
++describe('the examples', () => {
++	test.each(['1-workshop-date', '2-later-date', '3-nobody-overdue'])('%s', (name) => {
++		const { view, status, text, links } = readCase(name);
++		expect(status).toBe(200);
++
++		const state = listState(view);
++		const [, summary, , ...body] = text;
++
++		expect(state.summary).toBe(summary);
++		expect([...state.rows.map(rowLine), state.message].filter(Boolean)).toEqual(body);
++		expect(state.rows.map(linkLine)).toEqual(links);
++	});
++
++	test('4-view-refused', () => {
++		const { status, text, links } = readCase('4-view-refused');
++		expect(status).not.toBe(200);
++
++		const state = errorState(thrownBy(() => requireOk({ ok: false, status })));
++		const [, ...body] = text;
++
++		expect([state.summary, state.message].filter(Boolean)).toEqual(body);
++		expect(links).toEqual([]);
++	});
++});
++
++describe('the edge cases', () => {
++	test('one day overdue is singular', () => {
++		const [row] = listOf(rowFor({ due_date: '2026-12-15' })).rows;
++
++		expect(row.overdue).toBe('1 day');
++	});
++
++	test('a phone that is not ten digits is shown as given and linked by its digits', () => {
++		const [row] = listOf(rowFor({ phone: '(555) 10-23' })).rows;
++
++		expect(row.phone).toBe('(555) 10-23');
++		expect(row.phoneHref).toBe('tel:5551023');
++	});
++
++	test('rows with the same due date keep their input order', () => {
++		const { rows } = listOf(
++			rowFor({ pet: 'Sly' }),
++			rowFor({ pet: 'Leo' }),
++			rowFor({ pet: 'Samantha', due_date: '2026-11-01' }),
++			rowFor({ pet: 'Jewel' })
++		);
++
++		expect(rows.map((row) => row.pet)).toEqual(['Samantha (cat)', 'Sly (cat)', 'Leo (cat)', 'Jewel (cat)']);
++	});
++
++	test('a request that fails says why', () => {
++		expect(errorState(new Error('Failed to fetch'))).toEqual({
++			summary: '',
++			message: 'Could not load the list: Failed to fetch'
++		});
++	});
++});
+diff --git a/curated/overdue-vaccinations/page.js b/curated/overdue-vaccinations/page.js
+new file mode 100644
+index 0000000..abebe1c
+--- /dev/null
++++ b/curated/overdue-vaccinations/page.js
+@@ -0,0 +1,45 @@
++import { errorState, listState, requireOk } from './overdue.js';
++
++const byId = (id) => document.getElementById(id);
++
++function cell(content) {
++	const td = document.createElement('td');
++	td.textContent = content;
++	return td;
++}
++
++function phoneCell(phone, href) {
++	const link = document.createElement('a');
++	link.href = href;
++	link.textContent = phone;
++	const td = document.createElement('td');
++	td.append(link);
++	return td;
++}
++
++function tableRow({ owner, phone, phoneHref, pet, vaccination, due, overdue }) {
++	const days = cell(overdue);
++	days.className = 'days';
++	const tr = document.createElement('tr');
++	tr.append(cell(owner), phoneCell(phone, phoneHref), cell(pet), cell(vaccination), cell(due), days);
++	return tr;
++}
++
++function render({ summary, rows, message }) {
++	byId('sub').textContent = summary;
++	document.querySelector('#tbl tbody').replaceChildren(...rows.map(tableRow));
++	byId('tbl').hidden = false;
++	byId('msg').textContent = message;
++}
++
++function renderError({ summary, message }) {
++	byId('sub').textContent = summary;
++	byId('msg').textContent = message;
++}
++
++try {
++	const response = requireOk(await fetch('/views/overdue-vaccinations'));
++	render(listState(await response.json()));
++} catch (error) {
++	renderError(errorState(error));
++}
+diff --git a/plans/promote-overdue-vaccinations.groups.json b/plans/promote-overdue-vaccinations.groups.json
+new file mode 100644
+index 0000000..3c02594
+--- /dev/null
++++ b/plans/promote-overdue-vaccinations.groups.json
+@@ -0,0 +1,11 @@
++[
++  {
++    "name": "A",
++    "steps": [
++      "1.1",
++      "1.2",
++      "1.3",
++      "1.4"
++    ]
++  }
++]
+diff --git a/plans/promote-overdue-vaccinations.handback.md b/plans/promote-overdue-vaccinations.handback.md
+new file mode 100644
+index 0000000..5067c4f
+--- /dev/null
++++ b/plans/promote-overdue-vaccinations.handback.md
+@@ -0,0 +1,47 @@
++# Handback: plans/promote-overdue-vaccinations.md
++
++The ceiling of this run is `Undo`: Decision4: an unattended run closes only Undo. The run closed only the steps at or under it, and held 1 step(s) for a person. Decision4, by Habitat Thinking (CC BY 4.0): https://github.com/Habitat-Thinking/decision4/blob/v1.0.1/DECISION4.md
++
++## Step 2.1: Rewire the prototype's page
++
++**Class**: `Repair`
++
++- **Floor**: `Repair`, set by boundary-map.yaml entry 1 (paths "vibe/overdue-vaccinations/**") for `vibe/overdue-vaccinations/index.html`.
++- **Put right**: Revert the page, and tell the people who use it every morning
++- **Answerer**: The custodian of overdue-vaccinations
++
++**Held because**: its class, `Repair`, is above the ceiling of this run, `Undo`.
++
++### What a person receives at Repair
++
++The result, and a choice story:
++
++- **Chose:**
++- **Over:**
++- **Because:**
++- **Commits us to:**
++
++### The step, as the plan states it
++
++**Goal**: load the curated script from the prototype's page.
++
++**Class**: `Repair`
++
++**Files to create**: `none`
++
++**Files to modify**:
++
++1. `vibe/overdue-vaccinations/index.html`
++
++**Files to delete**: `none`
++
++**Files used**:
++
++1. `curated/overdue-vaccinations/page.js`
++2. `curated/overdue-vaccinations/overdue.js`
++
++- Replace the inline script with `<script type="module" src="/curated/overdue-vaccinations/page.js"></script>`. Change nothing else.
++- The boundary map floors this file at `Repair`, above the ceiling `Undo`: the factory holds this step for the custodian.
++- Before the merge, the custodian confirms that the Enterprise Context Layer serves `/curated/overdue-vaccinations/page.js` and `/curated/overdue-vaccinations/overdue.js`. The examples check uses its own server, so it cannot prove this.
++
++**Verification**: `node examples/check.mjs overdue-vaccinations`, which the custodian runs.
+diff --git a/plans/promote-overdue-vaccinations.progress.jsonl b/plans/promote-overdue-vaccinations.progress.jsonl
+new file mode 100644
+index 0000000..6dd64b0
+--- /dev/null
++++ b/plans/promote-overdue-vaccinations.progress.jsonl
+@@ -0,0 +1,19 @@
++{"at":"2026-12-13T12:00:52.237Z","run":"wf_d467c7cd-015","agentType":"orchestrator","event":{"kind":"runStarted","plan":"plans/promote-overdue-vaccinations.md","groups":[{"name":"A","steps":["1.1","1.2","1.3","1.4"]}]}}
++{"at":"2026-12-13T12:01:18.492Z","run":"wf_d467c7cd-015","key":"v2:102714f6ec85ab1cb477e6b85a26f68f10fe47b2490dd02ac3a46eeae68f23be","agent":"ae854e5f758463c36","agentType":"workflow-worker","step":"1.1","event":{"kind":"step","status":"done","summary":"Created curated/overdue-vaccinations/overdue.js with the nine exported pure functions, and `eslint` on it exits 0. Its behaviour has not been run; step 1.2 tests it.","filesWritten":["curated/overdue-vaccinations/overdue.js"],"deviation":"none","blocker":"none","decisionForLaterSteps":"In listState, a row with a null or undefined due_date gets overdue '' (not 'NaN days'), and sortByDueDate places it first. A null pet or kind still follows the '<pet> (<kind>)' pattern, for example 'Leo ()'. The file is indented with tabs, like the repository's other JavaScript.","carryForwardDefect":"none"}}
++{"at":"2026-12-13T12:01:37.471Z","run":"wf_d467c7cd-015","key":"v2:621cd7d319a95c06f8b5e8b8cd5d03f47769dc872afccaaa13b6f18d7fe149a7","agent":"ab42e37f703123663","agentType":"workflow-worker","step":"1.3","event":{"kind":"step","status":"done","summary":"Wrote the curated index.html, which differs from the prototype only in loading page.js as a module, and page.js, which fetches the view and renders listState or errorState using createElement and textContent. eslint on page.js exits 0; the page was not run in a browser, so its behavior is left to the examples check at the final gate.","filesWritten":["curated/overdue-vaccinations/index.html","curated/overdue-vaccinations/page.js"],"deviation":"none","blocker":"none"}}
++{"at":"2026-12-13T12:01:59.032Z","run":"wf_d467c7cd-015","key":"v2:bfef6142f07a495936a31fedb19edf62ca89eedbfa9c1c9264e22c0a260e751f","agent":"a0372982ff6951144","agentType":"workflow-worker","step":"1.2","event":{"kind":"step","status":"done","summary":"Wrote curated/overdue-vaccinations/overdue.test.js with one test for each of the four example cases and four edge tests. jest passed 8 of 8, eslint reported nothing, and no fault of the module showed.","filesWritten":["curated/overdue-vaccinations/overdue.test.js"],"blocker":"No effect on the result: the Bash regulator refused one compound command (cat of the module and examples, plus ls and find), so I read those files with the Read tool instead."}}
++{"at":"2026-12-13T12:02:13.446Z","run":"wf_d467c7cd-015","key":"v2:c3217517475daa4a4537d51ac04b68c76f9ae0fc458f4cf2cb758e3731259628","agent":"afe796dbc3a935ae9","agentType":"workflow-worker","step":"1.4","event":{"kind":"step","status":"done","summary":"Created OWNERS (one line naming the role) and a short README.md for the curated tool, covering what it is, its origin, examples, verification commands and the out-of-scope write to clinic records. I re-read both against the step; no tests or lint were run, as the task names none for these files.","filesWritten":["curated/overdue-vaccinations/OWNERS","curated/overdue-vaccinations/README.md"]}}
++{"at":"2026-12-13T12:02:43.063Z","run":"wf_d467c7cd-015","key":"v2:7105632da495e454544e4b5e66d205f4f80f4a04f0559188315a59e24b72645c","agent":"a8d9f11d101293e97","agentType":"workflow-gate","group":"A","event":{"kind":"barrier","green":true,"needsRework":[],"blocked":"none","summary":"`make workflow-final-gate` was run once and exited 0. It ran `eslint curated/` with no findings; jest answered `Test Suites: 1 passed, 1 total` and `Tests: 8 passed, 8 total`; `node examples/check.mjs overdue-vaccinations` answered `PASS: every page shows what the prototype showed, in every case (8 of 8)`; the last line was `=== The final gate is green ===`. Nothing was repaired and no file was edited. Worker complaint about a constraint (step 1.2), word for word: \"No effect on the result: the Bash regulator refused one compound command (cat of the module and examples, plus ls and find), so I read those files with the Read tool instead.\" Log: /tmp/claude-transient/gate-barrier.log","statusAnswer":"Test Suites: 1 passed, 1 total"}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.3","event":{"kind":"claim","claim":"A failed request, or a body that is not JSON, renders errorState on the page, not only a refused view.","answer":"notProvable","evidence":"curated/overdue-vaccinations/page.js:40-45 puts fetch, requireOk and response.json() in one try, so the code is right as read. No test imports page.js. The only failing example is the 503 refusal. The test 'a request that fails says why' (overdue.test.js:99) checks errorState alone, not that page.js calls it.","repair":"needsAssertion","inspect":"Make the catch at page.js:43 render only errors whose message starts with 'HTTP '. A failed request would then leave the page on 'Loading…', while the jest file and `node examples/check.mjs overdue-vaccinations` should both stay green."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.3","event":{"kind":"claim","claim":"Text from the view is never interpreted as markup: cells are built with createElement and textContent, never innerHTML.","answer":"notProvable","evidence":"True as read today: curated/overdue-vaccinations/page.js:6-7 and :12-14 use textContent, and there is no innerHTML. Nothing goes red if this changes: no test imports page.js, the lint rules in eslint.config.js do not ban innerHTML, and no example value holds a markup character.","repair":"needsAssertion","inspect":"Change textContent to innerHTML at page.js:7 and :14. The jest file and the examples check should stay green. A case with an owner name such as '<b>x</b>' would catch it; examples are captured, so this belongs in a page test."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.1","event":{"kind":"claim","claim":"A null or undefined field shows as '' (and formatPhone gives '' for it); a row with no due_date has overdue '' and sorts first.","answer":"notProvable","evidence":"The code does this as read (curated/overdue-vaccinations/overdue.js:3, :17, :31, :46-52), but no test passes a null or missing field. The test helper rowLine (overdue.test.js:33) uses Array.join, which turns null into '', so it could not detect one. Sorting an undated row first is the worker's own choice: it would head a 'longest overdue first' list, and the prototype does not handle such a row this way.","repair":"needsAssertion","inspect":"`grep -n null curated/overdue-vaccinations/overdue.test.js` shows nothing. Replace text(row.owner) with row.owner at overdue.js:46, then run `jest curated/overdue-vaccinations/overdue.test.js`: it should stay 8 of 8."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.3","event":{"kind":"claim","claim":"The curated page is reachable at /curated/overdue-vaccinations/ on the Enterprise Context Layer (Phase 1 goal and outcome).","answer":"notProvable","evidence":"The only server in the tree that I found serving /curated/ is the check's own local one (examples/check.mjs:113 and :164). The plan says in step 2.1 that the check cannot prove the real address, and leaves confirmation of page.js and overdue.js to the custodian. Step 2.1 is held.","repair":"needsAssertion","inspect":"Open /curated/overdue-vaccinations/ on the running Enterprise Context Layer and check that the list loads, with page.js and overdue.js served as JavaScript. The tree states no base URL, so I cannot give a command."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.3","event":{"kind":"claim","claim":"The overdue cell has class 'days'.","answer":"notProvable","evidence":"curated/overdue-vaccinations/page.js:21-22 sets it. The examples check reads only title, visible text and links (examples/check.mjs:43-56), and no test imports page.js.","repair":"needsAssertion","inspect":"Delete page.js:22. The overdue days lose their red bold style, while the jest file and the examples check should stay green."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.1","event":{"kind":"claim","claim":"sortByDueDate returns a new array and does not change its input.","answer":"notProvable","evidence":"curated/overdue-vaccinations/overdue.js:17 copies with [...rows] before sorting, so the code is right as read. No test reads the input array after the call.","repair":"needsAssertion","inspect":"Change [...rows].sort to rows.sort at overdue.js:17, then run `jest curated/overdue-vaccinations/overdue.test.js`: it should stay 8 of 8."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.1","event":{"kind":"claim","claim":"The module exports the nine pure functions with the planned sort, days, phone, tel link, summary, list and error behaviour, without touching the page or network, and lints clean.","answer":"held","evidence":"curated/overdue-vaccinations/overdue.js:9, :16, :20, :24, :28, :36, :40, :44, :61 are the nine exports; the file has no document, window or fetch. overdue.test.js:50-104 asserts the outputs, and I ran it: 8 of 8 passed. eslint exit 0. The curated page passing cases 1-3 in /tmp/claude-transient/gate-barrier.log:14-16 also shows that requireOk returns the response. The floor check finds no entry for the file, so it stays within Undo. The unasserted clauses are listed separately."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.2","event":{"kind":"claim","claim":"There is one test for each of the four examples and four edge tests; jest passes 8 of 8, eslint is clean, and no fault of the module showed.","answer":"held","evidence":"curated/overdue-vaccinations/overdue.test.js:50 (three cases), :62 (view refused), :75, :81, :88, :99 (edges). I ran jest on this file (8 passed, exit 0) and eslint (exit 0). git status shows no change under examples/. The examples arrive already sorted, so the :88 test is the one that would catch a missing sort. The file is new, has no floor entry and stays within Undo."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.2","event":{"kind":"claim","claim":"The blocker (a refused compound Bash command) had no effect on the result.","answer":"held","evidence":"curated/overdue-vaccinations/overdue.test.js covers each bullet of step 1.2 and passes 8 of 8 in my run. The refusal itself leaves no trace in the tree; only its stated lack of effect is answered."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.3","event":{"kind":"claim","claim":"index.html is the prototype's markup with only the script changed, and page.js fetches the view and renders the list or the refusal with the module, matching all four examples.","answer":"held","evidence":"A diff of vibe/overdue-vaccinations/index.html against curated/overdue-vaccinations/index.html shows only the inline script replaced (line 27). page.js:1 imports ./overdue.js and page.js:40-45 fetches and renders. The final gate log /tmp/claude-transient/gate-barrier.log:12-19 shows the curated page PASS on all four cases; I did not re-run it, and no file under curated/, examples/ or vibe/ is newer than the log. The markup matches the prototype's and page.js has no path relative to the page. eslint exit 0. Within Undo: new files with no floor entry, and vibe/ is unchanged."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","step":"1.4","event":{"kind":"claim","claim":"OWNERS names the owning role on one line, and a short README records what the tool is, its origin, examples, verification commands and the out-of-scope write.","answer":"held","evidence":"curated/overdue-vaccinations/OWNERS:1 reads 'custodian of overdue-vaccinations'. README.md:3 (what it is), :6 (origin and card, which exists), :7 (examples), :14-15 (both commands: I ran the jest one, and the gate log shows the check), :20 (writing to clinic records is out of scope). Both files are new, have no floor entry and stay within Undo."}}
++{"at":"2026-12-13T12:05:31.929Z","run":"wf_d467c7cd-015","key":"v2:6f68efcab32d3ae34643337c1389b600cf69fea41842e27e06da6d9497a75b4e","agent":"ab753e4fed8cf0de5","agentType":"workflow-check","event":{"kind":"planFaults","faults":[]}}
++{"at":"2026-12-13T12:05:34.402Z","run":"wf_d467c7cd-015","agentType":"orchestrator","event":{"kind":"runEnded","outcome":"completed"}}
+diff --git a/plans/promote-overdue-vaccinations.workflow.mjs b/plans/promote-overdue-vaccinations.workflow.mjs
+new file mode 100644
+index 0000000..7e218ea
+--- /dev/null
++++ b/plans/promote-overdue-vaccinations.workflow.mjs
+@@ -0,0 +1,669 @@
++export const meta = {
++  "name": "promote-overdue-vaccinations",
++  "description": "The groups of plans/promote-overdue-vaccinations.md, with a gate between two of them, then the barrier and the check.",
++  "phases": [
++    {
++      "title": "Implement A",
++      "detail": "the steps of group A"
++    },
++    {
++      "title": "Barrier",
++      "detail": "run the final gate once over the merged tree, and the progress of the last group"
++    },
++    {
++      "title": "Check",
++      "detail": "the claim of each step the run sent, read against the tree"
++    }
++  ]
++};
++
++const ATTEMPTS = 4;
++
++const persistently = async function (make, label) {
++  let attempt = 0;
++
++  while (attempt < ATTEMPTS) {
++    const answer = await make(attempt);
++
++    if (answer) {
++      return answer;
++    }
++    attempt += 1;
++    log(`${label}: attempt ${attempt} answered nothing. Starting it again.`);
++  }
++  log(
++    `${label}: ${ATTEMPTS} attempts answered nothing. The run reports it and goes on.`,
++  );
++  return null;
++};
++
++const STEP_SCHEMA = function ({ step }) {
++  return {
++    type: "object",
++    required: ["kind", "step", "status", "summary", "filesWritten"],
++    properties: {
++      kind: { type: "string", enum: ["step"] },
++      step: { type: "string", enum: [step] },
++      status: {
++        type: "string",
++        enum: [
++          "done",
++          "doneWithDeviation",
++          "notDone",
++          "noTaskBody",
++          "noFilesNamed",
++        ],
++      },
++      summary: { type: "string" },
++      filesWritten: { type: "array", items: { type: "string" } },
++      deviation: { type: "string" },
++      blocker: { type: "string" },
++      decisionForLaterSteps: { type: "string" },
++      carryForwardDefect: { type: "string" },
++    },
++  };
++};
++
++const GATE_SCHEMA = function ({ group, steps }) {
++  return {
++    type: "object",
++    required: ["kind", "group", "green", "needsRework", "blocked", "summary"],
++    properties: {
++      kind: { type: "string", enum: ["gate"] },
++      group: { type: "string", enum: [group] },
++      green: { type: "boolean" },
++      needsRework: {
++        type: "array",
++        items: {
++          type: "object",
++          required: ["step", "said"],
++          properties: {
++            step: { type: "string", enum: steps },
++            said: { type: "string" },
++          },
++        },
++      },
++      blocked: { type: "string" },
++      summary: { type: "string" },
++    },
++  };
++};
++
++const BARRIER_SCHEMA = function ({ group, steps }) {
++  const gate = GATE_SCHEMA({ group, steps });
++
++  return {
++    type: gate.type,
++    required: [...gate.required, "statusAnswer"],
++    properties: {
++      ...gate.properties,
++      kind: { type: "string", enum: ["barrier"] },
++      statusAnswer: { type: "string" },
++    },
++  };
++};
++
++const CHECK_SCHEMA = function ({ steps }) {
++  return {
++    type: "object",
++    required: ["claims", "planFaults"],
++    properties: {
++      claims: {
++        type: "array",
++        items: {
++          type: "object",
++          required: ["step", "claim", "answer", "evidence"],
++          properties: {
++            step: { type: "string", enum: steps },
++            claim: { type: "string" },
++            answer: {
++              type: "string",
++              enum: ["held", "notHeld", "notProvable"],
++            },
++            repair: {
++              type: "string",
++              enum: [
++                "resendStep",
++                "needsAssertion",
++                "needsNewStep",
++                "planDisagreement",
++                "aboveItsClass",
++              ],
++            },
++            evidence: { type: "string" },
++            inspect: { type: "string" },
++          },
++        },
++      },
++      planFaults: {
++        type: "array",
++        items: {
++          type: "object",
++          required: ["fault"],
++          properties: {
++            fault: { type: "string" },
++            steps: {
++              type: "array",
++              items: { type: "string", enum: steps },
++            },
++          },
++        },
++      },
++    },
++  };
++};
++
++const stepPrompt = function ({ step, planPath, attempt }) {
++  const shared = (step.writtenAlsoBy || []).join(", ");
++  const siblings = shared
++    ? `Other steps of this group also write these files, never at the same time as you: ${shared}.`
++    : "No other step writes your files. Other steps can run at the same time and write other files.";
++  const restart =
++    attempt > 0
++      ? `\n\nThis is attempt ${attempt + 1}. The agent before you answered nothing.`
++      : "";
++
++  return `Carry out this task.${restart}
++
++--- THE TASK ---
++${step.body}
++--- END OF THE TASK ---
++
++Source: ${step.step} of ${planPath}, at lines ${step.from} to ${step.to}.
++
++${siblings}`;
++};
++
++const gatePrompt = function ({ goal, planPath, sent, answers }) {
++  return `Prove the merged tree and answer a verdict on it.
++
++The name of the goal to run: ${goal}
++Plan file: ${planPath}
++The steps that were SENT: ${sent.join(", ")}
++The report of each step that is not done, and of each step that states a blocker:
++
++${JSON.stringify(answers.filter(Boolean), null, 2)}`;
++};
++
++const PLAN_PATH = "plans/promote-overdue-vaccinations.md";
++
++const BARRIER_BOX = "Barrier";
++
++const CHECK_BOX = "Check";
++
++const LEADING_BOX = "Leading gate";
++
++const LEADING_GROUP = "leading";
++
++const RESTART = false;
++
++const LEFT_OUT = [
++  {
++    "step": "2.1",
++    "group": "A",
++    "reason": "heldForAPerson"
++  }
++];
++
++const HELD = [
++  {
++    "step": "2.1",
++    "stepClass": "Repair",
++    "heldFor": "above"
++  }
++];
++
++const HANDBACK_PATH = "plans/promote-overdue-vaccinations.handback.md";
++
++const CEILING = "Undo";
++
++const GROUPS = [
++  {
++    "name": "A",
++    "stages": [
++      [
++        {
++          "step": "1.1",
++          "body": "**Goal**: write the page's logic as pure functions in one ES module.\n\n**Class**: `Undo`\n\n**Files to create**:\n\n1. `curated/overdue-vaccinations/overdue.js`\n\n**Files to modify**: `none`\n\n**Files to delete**: `none`\n\n- Rebuild from the behaviour below. Do not copy the code of the prototype.\n- No access to `document`, `window`, `fetch` or the network. No comments, except JSDoc.\n- Export exactly these functions:\n  - `requireOk(response)`: returns `response`; when `response.ok` is false, throws `new Error('HTTP ' + response.status)`.\n  - `sortByDueDate(rows)`: a new array, earliest `due_date` first; the sort is stable; the input does not change.\n  - `daysOverdue(dueDate, today)`: both are `YYYY-MM-DD`; read each as UTC midnight; return the difference in days, rounded.\n  - `formatDays(days)`: `1 day` for 1, else `N days`.\n  - `formatPhone(phone)`: when the digits of `phone` number ten, `ddd-ddd-dddd`; else `phone` as given (`''` for null or undefined).\n  - `telHref(phone)`: `tel:` and the digits of `phone` only.\n  - `summaryLine(count, today)`: `<count> overdue as of <today>, longest overdue first.`\n  - `listState(view)`: `view` is `{ today, rows }`, each row `{ pet, kind, vaccination, due_date, owner, phone }`. Returns `{ summary, rows, message }`. `rows` is sorted, each `{ owner, phone, phoneHref, pet, vaccination, due, overdue }` of strings: `phone` from `formatPhone`, `phoneHref` from `telHref`, `pet` as `<pet> (<kind>)`, `due` the `due_date`, `overdue` from `formatDays`. A null or undefined field shows as `''`. `message` is `Nobody is overdue today.` with no rows, else `''`.\n  - `errorState(error)`: `{ summary: '', message: 'Could not load the list: ' + error.message }`.\n\n**Verification**: `eslint curated/overdue-vaccinations/overdue.js`. Step 1.2 tests the module.",
++          "from": 66,
++          "to": 94,
++          "files": [
++            "curated/overdue-vaccinations/overdue.js"
++          ],
++          "writtenAlsoBy": [],
++          "stepClass": "Undo"
++        }
++      ],
++      [
++        {
++          "step": "1.2",
++          "body": "**Goal**: prove the module against the four examples and the edge cases.\n\n**Class**: `Undo`\n\n**Files to create**:\n\n1. `curated/overdue-vaccinations/overdue.test.js`\n\n**Files to modify**: `none`\n\n**Files to delete**: `none`\n\n**Files used**:\n\n1. `curated/overdue-vaccinations/overdue.js`\n\n- One test for each case directory of `examples/overdue-vaccinations/`: `1-workshop-date`, `2-later-date`, `3-nobody-overdue`, `4-view-refused`. Read `view.json`, `view.status` and `shows.txt` with `readFileSync` from `node:fs` and `new URL(..., import.meta.url)`. Never edit an example.\n- Status 200: pass the view to `listState`. Compare `summary`, each row as `[owner, phone, pet, vaccination, due, overdue].join(' | ')`, `message`, and each link as `<phone> -> <phoneHref>`, with the matching lines of `shows.txt`. The title, the heading and the table's heading line come from the markup, not from the module.\n- Status not 200: call `requireOk({ ok: false, status })`, pass the thrown error to `errorState`, and compare.\n- Add edge tests: one day overdue (`1 day`); a phone that is not ten digits (shown as given, link with digits only); rows with the same due date (input order kept); a request that fails (`errorState(new Error('Failed to fetch'))`).\n- No comments of any kind.\n- A test that fails shows a fault of the module or of the test. Report a fault of the module; do not weaken the test.\n\n**Verification**: `jest curated/overdue-vaccinations/overdue.test.js`, then `eslint curated/overdue-vaccinations/overdue.test.js`",
++          "from": 95,
++          "to": 121,
++          "files": [
++            "curated/overdue-vaccinations/overdue.test.js"
++          ],
++          "writtenAlsoBy": [],
++          "stepClass": "Undo"
++        },
++        {
++          "step": "1.3",
++          "body": "**Goal**: write the curated page, which renders the view with the module.\n\n**Class**: `Undo`\n\n**Files to create**:\n\n1. `curated/overdue-vaccinations/index.html`\n2. `curated/overdue-vaccinations/page.js`\n\n**Files to modify**: `none`\n\n**Files to delete**: `none`\n\n**Files used**:\n\n1. `curated/overdue-vaccinations/overdue.js`\n\n- `index.html` has the markup of `vibe/overdue-vaccinations/index.html` exactly: doctype, head, title, styles, heading and elements, with ids `sub`, `tbl`, `msg`. Only the inline script changes: replace it with `<script type=\"module\" src=\"/curated/overdue-vaccinations/page.js\"></script>`.\n- `page.js` imports from `./overdue.js`. It fetches `/views/overdue-vaccinations`, applies `requireOk`, reads the JSON and renders `listState`. Each failure, also of the request or of the JSON, renders `errorState`.\n- It must work in any page with this markup, because the prototype's page will load it unchanged.\n- Build rows and cells with `createElement` and `textContent`, never `innerHTML`. Cell order: owner, phone (an `a` with `href` = `phoneHref`), pet, vaccination, due, overdue (the cell has class `days`).\n- On success: set `sub`, fill `#tbl tbody`, set `hidden = false` on `tbl`, set `msg`. With no rows the table's heading stays visible.\n- On failure: set `sub` to `''` and `msg` to the message; `tbl` stays hidden.\n- No comments, except JSDoc.\n\n**Verification**: `eslint curated/overdue-vaccinations/page.js`. The examples check at the final gate proves the page.",
++          "from": 122,
++          "to": 150,
++          "files": [
++            "curated/overdue-vaccinations/index.html",
++            "curated/overdue-vaccinations/page.js"
++          ],
++          "writtenAlsoBy": [],
++          "stepClass": "Undo"
++        }
++      ],
++      [
++        {
++          "step": "1.4",
++          "body": "**Goal**: name the owner of the curated tool and record what it is.\n\n**Class**: `Undo`\n\n**Files to create**:\n\n1. `curated/overdue-vaccinations/OWNERS`\n2. `curated/overdue-vaccinations/README.md`\n\n**Files to modify**: `none`\n\n**Files to delete**: `none`\n\n**Files used**:\n\n1. `curated/overdue-vaccinations/overdue.js`\n2. `curated/overdue-vaccinations/overdue.test.js`\n3. `curated/overdue-vaccinations/index.html`\n4. `curated/overdue-vaccinations/page.js`\n\n- `OWNERS` holds one line: `custodian of overdue-vaccinations`. Name a role, not a person.\n- `README.md` is short: what the tool is (reception's list of overdue vaccinations); that it was rebuilt from `vibe/overdue-vaccinations/` (card `promotions/overdue-vaccinations.md`); its examples (`examples/overdue-vaccinations/`); how to verify it: `jest curated/overdue-vaccinations/overdue.test.js` and `node examples/check.mjs overdue-vaccinations`.\n- Writing to the clinic's records is out of scope; say so.\n\n**Verification**: no project test or lint reads these two files. Read them again against this step; the whole suite answers at the gate.",
++          "from": 151,
++          "to": 178,
++          "files": [
++            "curated/overdue-vaccinations/OWNERS",
++            "curated/overdue-vaccinations/README.md"
++          ],
++          "writtenAlsoBy": [],
++          "stepClass": "Undo"
++        }
++      ]
++    ]
++  }
++];
++
++const SERIAL_GOAL = "workflow-serial-gate";
++
++const BARRIER_GOAL = "workflow-final-gate";
++
++const REWORK_ROUNDS = 3;
++
++const report = [];
++
++const closed = [];
++
++const stepsOf = function (groups) {
++  return groups.flatMap((group) => group.stages.flat().map((one) => one.step));
++};
++
++const ALL_STEPS = stepsOf(GROUPS);
++
++const BARRIER_GROUP =
++  GROUPS.length === 0 ? LEADING_GROUP : GROUPS[GROUPS.length - 1].name;
++
++const statesText = function (text) {
++  return typeof text === "string" && text !== "" && text !== "none";
++};
++
++const statesBlocker = function (answer) {
++  return statesText(answer.blocker);
++};
++
++const recordsOf = function (answers) {
++  return answers
++    .filter(Boolean)
++    .filter((one) => one.status !== "done" || statesBlocker(one));
++};
++
++const statusLinesOf = function ({ sent, answers }) {
++  const answered = answers.filter(Boolean);
++
++  return sent
++    .map((step) => {
++      const one = answered.find((answer) => answer.step === step);
++
++      return one === undefined
++        ? `${step}: answered nothing`
++        : `${step}: ${one.status} — ${one.summary}`;
++    })
++    .join("\n");
++};
++
++const filesTableOf = function (steps) {
++  return steps
++    .map((one) => `${one.step}: ${one.files.join(", ") || "no file named"}`)
++    .join("\n");
++};
++
++const detailOf = function ({ steps, sent, answers }) {
++  return `\n\nThe files each step owns:\n${filesTableOf(steps)}\n\nThe status of each step that was sent:\n${statusLinesOf({ sent, answers })}`;
++};
++
++const sendStep = function ({ step, box, gateSaid }) {
++  const rework = gateSaid
++    ? `\n\nThis is a RESTART of the step. The gate of this group sent it back and said:\n\n${gateSaid}`
++    : "";
++
++  return persistently(
++    (attempt) =>
++      agent(stepPrompt({ step, planPath: PLAN_PATH, attempt }) + rework, {
++        label: `step:${step.step}`,
++        phase: box,
++        agentType: "workflow-worker",
++        schema: STEP_SCHEMA({ step: step.step }),
++      }),
++    `step:${step.step}`,
++  );
++};
++
++const sendGate = function ({ group, box, sent, answers, round, sentSoFar }) {
++  const again =
++    round === 0
++      ? ""
++      : `\n\nThis is rework round ${round} of this group. Record the progress of this round alone.`;
++
++  return persistently(
++    () =>
++      agent(
++        gatePrompt({
++          goal: SERIAL_GOAL,
++          planPath: PLAN_PATH,
++          sent,
++          answers: recordsOf(answers),
++        }) +
++          detailOf({ steps: group.stages.flat(), sent, answers }) +
++          again,
++        {
++          label: `gate:${group.name}`,
++          phase: box,
++          agentType: "workflow-gate",
++          schema: GATE_SCHEMA({ group: group.name, steps: sentSoFar }),
++        },
++      ),
++    `gate:${group.name}`,
++  );
++};
++
++const reworkOf = function ({ gate, steps }) {
++  const items = gate.needsRework || [],
++    matched = [],
++    unmatched = [];
++
++  for (const item of items) {
++    const step = steps.find((one) => one.step === item.step);
++
++    if (step === undefined) {
++      unmatched.push(item.step);
++    } else if (matched.some((one) => one.step === step) === false) {
++      matched.push({ step, said: item.said });
++    }
++  }
++  return { matched, unmatched };
++};
++
++const reachesBack = function (gate) {
++  return (gate.needsRework || [])
++    .filter((item) => closed.some((step) => step.step === item.step))
++    .map((item) => item.step);
++};
++
++const recordRework = function ({ answers, step, answer }) {
++  const at = answers.findIndex((one) => one && one.step === step.step);
++
++  if (answer === null) {
++    return;
++  }
++  if (at < 0) {
++    answers.push(answer);
++    return;
++  }
++  answers[at] = answer;
++};
++
++const haltOf = function ({ gate, steps, round }) {
++  if (gate === null) {
++    return `the gate answered nothing, so the tree of this group is not proved`;
++  }
++  if (gate.green === true) {
++    return null;
++  }
++  const behind = reachesBack(gate);
++
++  if (behind.length > 0) {
++    return `the gate named a step of a group that is closed: ${behind.join(", ")}`;
++  }
++  const { matched, unmatched } = reworkOf({ gate, steps });
++
++  if (unmatched.length > 0) {
++    return `the gate named what no step of this group holds: ${unmatched.join(", ")}`;
++  }
++  if (matched.length === 0) {
++    return statesText(gate.blocked)
++      ? `the gate is red and named no step to send back: ${gate.blocked}`
++      : "the gate is red and named neither a step nor a blocker";
++  }
++  if (round === REWORK_ROUNDS) {
++    return `the tree is red after ${REWORK_ROUNDS} rework rounds`;
++  }
++  return null;
++};
++
++const runGroup = async function ({ group, gated, sentSoFar }) {
++  const box = `Implement ${group.name}`,
++    gating = `Gate ${group.name}`,
++    steps = group.stages.flat(),
++    sent = steps.map((one) => one.step),
++    answers = [];
++
++  phase(box);
++  log(
++    `Group ${group.name}: ${group.stages.length} stage(s) and ${sent.length} step(s).`,
++  );
++
++  for (const stage of group.stages) {
++    const stageAnswers = await parallel(
++      stage.map((step) => () => sendStep({ step, box })),
++    );
++
++    answers.push(...stageAnswers);
++  }
++
++  if (gated === false) {
++    return { group: group.name, sent, answers, gate: null, halt: null };
++  }
++  phase(gating);
++
++  let round = 0,
++    gate = await sendGate({ group, box: gating, sent, answers, round, sentSoFar }),
++    halt = haltOf({ gate, steps, round });
++
++  while (halt === null && gate.green !== true) {
++    const { matched } = reworkOf({ gate, steps });
++
++    round += 1;
++    phase(box);
++    log(
++      `Group ${group.name}: rework round ${round} sends ${matched.length} step(s) back, one at a time.`,
++    );
++    for (const { step, said } of matched) {
++      const answer = await sendStep({ step, box, gateSaid: said });
++
++      recordRework({ answers, step, answer });
++    }
++    phase(gating);
++    gate = await sendGate({ group, box: gating, sent, answers, round, sentSoFar });
++    halt = haltOf({ gate, steps, round });
++  }
++  return { group: group.name, sent, answers, gate, halt };
++};
++
++const classLinesOf = function ({ steps, sent }) {
++  return sent
++    .map((name) => {
++      const step = steps.find((one) => one.step === name);
++
++      return `${name}: ${step ? step.stepClass : "unclassified"}`;
++    })
++    .join("\n");
++};
++
++const checkPrompt = function ({ planPath, sent, answers, steps }) {
++  const answered = answers.filter(Boolean),
++    silent = sent.filter(
++      (name) => answered.some((one) => one.step === name) === false,
++    );
++
++  return `Answer for the claim of each step this run sent.
++
++Plan file: ${planPath}
++The steps that were SENT: ${sent.join(", ")}
++The steps that answered nothing, and that you must answer for: ${silent.join(", ") || "none"}${detailOf({ steps, sent, answers })}
++
++The ceiling of this run is ${CEILING}. The class of each step that was sent:
++${classLinesOf({ steps, sent })}
++
++The report of each step that is not done, and of each step that states a blocker:
++
++${JSON.stringify(recordsOf(answers), null, 2)}`;
++};
++
++const barrierAnswerOf = function (entry) {
++  if (entry.gate === null) {
++    return {
++      group: entry.group,
++      sent: entry.sent,
++      steps: recordsOf(entry.answers),
++    };
++  }
++  return { group: entry.group, sent: entry.sent, gate: entry.gate };
++};
++
++const sendLeadingGate = function () {
++  return persistently(
++    () =>
++      agent(
++        gatePrompt({
++          goal: SERIAL_GOAL,
++          planPath: PLAN_PATH,
++          sent: [],
++          answers: [],
++        }) +
++          "\n\nThis run is a RESTART, and no step of this run ran before you. Prove the tree the stopped run left behind, and record no step as done.",
++        {
++          label: "leading-gate",
++          phase: LEADING_BOX,
++          agentType: "workflow-gate",
++          schema: GATE_SCHEMA({ group: LEADING_GROUP, steps: ALL_STEPS }),
++        },
++      ),
++    "leading-gate",
++  );
++};
++
++const leadingHaltOf = function (gate) {
++  if (gate === null) {
++    return "the leading gate answered nothing, so the tree of the stopped run is not proved";
++  }
++  if (gate.green === true) {
++    return null;
++  }
++  return `the leading gate is red: ${gate.summary}`;
++};
++
++if (LEFT_OUT.length > 0) {
++  log(
++    `This run left out ${LEFT_OUT.length} step(s): ${LEFT_OUT.map(
++      (one) => `${one.step} of group ${one.group}, ${one.reason}`,
++    ).join("; ")}.`,
++  );
++}
++
++if (RESTART === true) {
++  phase(LEADING_BOX);
++
++  const leadingHalt = leadingHaltOf(await sendLeadingGate());
++
++  if (leadingHalt !== null) {
++    log(
++      `HALT before the first group: ${leadingHalt}. No group starts and the barrier does not run.`,
++    );
++    return { report, halted: leadingHalt, held: HELD };
++  }
++}
++
++for (const [at, group] of GROUPS.entries()) {
++  const entry = await runGroup({
++    group,
++    gated: at < GROUPS.length - 1,
++    sentSoFar: stepsOf(GROUPS.slice(0, at + 1)),
++  });
++
++  report.push(entry);
++
++  if (entry.halt !== null) {
++    log(
++      `HALT at group ${entry.group}: ${entry.halt}. No later group starts and the barrier does not run.`,
++    );
++    return { report, halted: entry.halt, held: HELD };
++  }
++  closed.push(...group.stages.flat());
++}
++
++phase(BARRIER_BOX);
++
++const barrier = await persistently(
++  () =>
++    agent(
++      gatePrompt({
++        goal: BARRIER_GOAL,
++        planPath: PLAN_PATH,
++        sent: report.flatMap((one) => one.sent),
++        answers: report.map(barrierAnswerOf),
++      }) +
++        detailOf({
++          steps: GROUPS.flatMap((group) => group.stages.flat()),
++          sent: report.flatMap((one) => one.sent),
++          answers: report.flatMap((one) => one.answers),
++        }),
++      {
++        label: "barrier",
++        phase: BARRIER_BOX,
++        agentType: "workflow-gate",
++        schema: BARRIER_SCHEMA({ group: BARRIER_GROUP, steps: ALL_STEPS }),
++      },
++    ),
++  "barrier",
++);
++
++if (barrier !== null && barrier.green === false && statesText(barrier.blocked)) {
++  log(
++    `HALT at the barrier: ${barrier.blocked}. The check does not run, because the merged tree is not proved.`,
++  );
++  return { report, barrier, halted: barrier.blocked, held: HELD };
++}
++
++phase(CHECK_BOX);
++
++const check = await persistently(
++  () =>
++    agent(
++      checkPrompt({
++        planPath: PLAN_PATH,
++        sent: report.flatMap((one) => one.sent),
++        answers: report.flatMap((one) => one.answers),
++        steps: GROUPS.flatMap((group) => group.stages.flat()),
++      }),
++      {
++        label: "check",
++        phase: CHECK_BOX,
++        agentType: "workflow-check",
++        schema: CHECK_SCHEMA({ steps: ALL_STEPS }),
++      },
++    ),
++  "check",
++);
++
++if (HELD.length > 0) {
++  log(
++    `HELD for a person, above the ceiling of this run: ${HELD.map(
++      (one) => `${one.step} (${one.stepClass}${one.heldFor === "above" ? "" : `, waits for ${one.heldFor}`})`,
++    ).join(", ")}. The handback is ${HANDBACK_PATH}.`,
++  );
++}
++
++return { report, barrier, check, held: HELD };

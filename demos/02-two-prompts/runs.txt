@@ -1,0 +1,18 @@
+# runs.txt: the runs, in order, as recorded (demos/lib.sh says how to read it).
+run 1 | Run 1 of 5 · a fresh session · The loose request
+type Help the clinic spot pets it hasn't seen in a while.
+type Why did you build it that way?
+
+run 2 | Run 2 of 5 · a fresh session · The same loose words
+type Help the clinic spot pets it hasn't seen in a while.
+
+run 3 | Run 3 of 5 · a fresh session · The precise request
+type Add a page at /pets/overdue listing every pet that has never had a visit, or whose most recent visit was more than 365 days before today. Show the pet's name, its type, and its owner's full name linking to the owner's page, sorted by the owner's last name and then the pet's name. Link the page from the navigation bar as "Overdue pets". Add a controller test for it.
+
+run 4 | Run 4 of 5 · a fresh session · The precise request again
+type Add a page at /pets/overdue listing every pet that has never had a visit, or whose most recent visit was more than 365 days before today. Show the pet's name, its type, and its owner's full name linking to the owner's page, sorted by the owner's last name and then the pet's name. Link the page from the navigation bar as "Overdue pets". Add a controller test for it.
+
+run 5 | Run 5 of 5 · a fresh session · Shown run 1's code, and asked why
+apply 1
+say Run 1's change is in the copy, uncommitted. This session didn't write it.
+type Why did you build it that way?

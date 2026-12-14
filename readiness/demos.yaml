@@ -46,6 +46,11 @@ demos:
     needs: [harness, java]
     without: Review
 
+  - name: Pressing Enter
+    step: 6
+    needs: [harness, java]
+    without: Review
+
   - name: The container says no
     step: 7
     needs: [harness, docker]
@@ -63,5 +68,10 @@ demos:
 
   - name: Vibe one
     step: 10
+    needs: [harness, docker]
+    without: Review
+
+  - name: Promote by rebuilding
+    step: 11
     needs: [harness, docker]
     without: Review

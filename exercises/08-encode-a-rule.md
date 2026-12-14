@@ -8,6 +8,8 @@
 
 **Episodes:** *Light the space*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/13-light-the-space/`](../demos/13-light-the-space/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 Put the controls in the environment, outside the agent. An agent that enforces its own rules can turn one off. Light the set once, and every take is lit.

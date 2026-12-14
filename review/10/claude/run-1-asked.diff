@@ -1,0 +1,623 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..24b1cd1 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -22,6 +22,7 @@ import java.util.Objects;
+ import org.springframework.core.style.ToStringCreator;
+ import org.springframework.samples.petclinic.model.Person;
+ import org.springframework.util.Assert;
++import org.springframework.util.StringUtils;
+ 
+ import jakarta.persistence.CascadeType;
+ import jakarta.persistence.Column;
+@@ -31,6 +32,7 @@ import jakarta.persistence.JoinColumn;
+ import jakarta.persistence.OneToMany;
+ import jakarta.persistence.OrderBy;
+ import jakarta.persistence.Table;
++import jakarta.validation.constraints.Email;
+ import jakarta.validation.constraints.NotBlank;
+ import jakarta.validation.constraints.Pattern;
+ import jakarta.validation.constraints.Size;
+@@ -64,6 +66,13 @@ public class Owner extends Person {
+ 	@Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
+ 	private String telephone;
+ 
++	// Optional. The regexp also requires a dot in the domain, which @Email alone does
++	// not.
++	@Column
++	@Email(regexp = ".+@.+\\..+", message = "{email.invalid}")
++	@Size(max = 255, message = "{email.tooLong}")
++	private String email;
++
+ 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+ 	@JoinColumn(name = "owner_id")
+ 	@OrderBy("name")
+@@ -93,6 +102,15 @@ public class Owner extends Person {
+ 		this.telephone = telephone;
+ 	}
+ 
++	public String getEmail() {
++		return this.email;
++	}
++
++	public void setEmail(String email) {
++		// A blank form field means no email address
++		this.email = StringUtils.hasText(email) ? email.strip() : null;
++	}
++
+ 	public List<Pet> getPets() {
+ 		return this.pets;
+ 	}
+@@ -165,6 +183,7 @@ public class Owner extends Person {
+ 			.append("address", this.address)
+ 			.append("city", this.city)
+ 			.append("telephone", this.telephone)
++			.append("email", this.email)
+ 			.toString();
+ 	}
+ 
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java b/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
+index 7bf660f..799eaf9 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
+@@ -58,7 +58,7 @@ class OwnerController {
+ 
+ 	@InitBinder
+ 	public void setAllowedFields(WebDataBinder dataBinder) {
+-		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone");
++		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone", "email");
+ 	}
+ 
+ 	@ModelAttribute("owner")
+diff --git a/src/main/resources/db/h2/data.sql b/src/main/resources/db/h2/data.sql
+index f232b13..982db79 100644
+--- a/src/main/resources/db/h2/data.sql
++++ b/src/main/resources/db/h2/data.sql
+@@ -22,16 +22,16 @@ INSERT INTO types VALUES (default, 'snake');
+ INSERT INTO types VALUES (default, 'bird');
+ INSERT INTO types VALUES (default, 'hamster');
+ 
+-INSERT INTO owners VALUES (default, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
+-INSERT INTO owners VALUES (default, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
+-INSERT INTO owners VALUES (default, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
+-INSERT INTO owners VALUES (default, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198');
+-INSERT INTO owners VALUES (default, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765');
+-INSERT INTO owners VALUES (default, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654');
+-INSERT INTO owners VALUES (default, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387');
+-INSERT INTO owners VALUES (default, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683');
+-INSERT INTO owners VALUES (default, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435');
+-INSERT INTO owners VALUES (default, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487');
++INSERT INTO owners VALUES (default, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023', NULL);
++INSERT INTO owners VALUES (default, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749', NULL);
++INSERT INTO owners VALUES (default, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763', NULL);
++INSERT INTO owners VALUES (default, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198', NULL);
++INSERT INTO owners VALUES (default, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765', NULL);
++INSERT INTO owners VALUES (default, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654', NULL);
++INSERT INTO owners VALUES (default, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387', NULL);
++INSERT INTO owners VALUES (default, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683', NULL);
++INSERT INTO owners VALUES (default, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435', NULL);
++INSERT INTO owners VALUES (default, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487', NULL);
+ 
+ INSERT INTO pets VALUES (default, 'Leo', '2010-09-07', 1, 1);
+ INSERT INTO pets VALUES (default, 'Basil', '2012-08-06', 6, 2);
+diff --git a/src/main/resources/db/h2/schema.sql b/src/main/resources/db/h2/schema.sql
+index f53b168..3d55ebd 100644
+--- a/src/main/resources/db/h2/schema.sql
++++ b/src/main/resources/db/h2/schema.sql
+@@ -39,7 +39,8 @@ CREATE TABLE owners (
+   last_name  VARCHAR_IGNORECASE(30),
+   address    VARCHAR(255),
+   city       VARCHAR(80),
+-  telephone  VARCHAR(20)
++  telephone  VARCHAR(20),
++  email      VARCHAR(255)
+ );
+ CREATE INDEX owners_last_name ON owners (last_name);
+ 
+diff --git a/src/main/resources/db/mysql/data.sql b/src/main/resources/db/mysql/data.sql
+index 3f1dcf8..46b25eb 100644
+--- a/src/main/resources/db/mysql/data.sql
++++ b/src/main/resources/db/mysql/data.sql
+@@ -22,16 +22,16 @@ INSERT IGNORE INTO types VALUES (4, 'snake');
+ INSERT IGNORE INTO types VALUES (5, 'bird');
+ INSERT IGNORE INTO types VALUES (6, 'hamster');
+ 
+-INSERT IGNORE INTO owners VALUES (1, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
+-INSERT IGNORE INTO owners VALUES (2, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
+-INSERT IGNORE INTO owners VALUES (3, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
+-INSERT IGNORE INTO owners VALUES (4, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198');
+-INSERT IGNORE INTO owners VALUES (5, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765');
+-INSERT IGNORE INTO owners VALUES (6, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654');
+-INSERT IGNORE INTO owners VALUES (7, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387');
+-INSERT IGNORE INTO owners VALUES (8, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683');
+-INSERT IGNORE INTO owners VALUES (9, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435');
+-INSERT IGNORE INTO owners VALUES (10, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487');
++INSERT IGNORE INTO owners VALUES (1, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023', NULL);
++INSERT IGNORE INTO owners VALUES (2, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749', NULL);
++INSERT IGNORE INTO owners VALUES (3, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763', NULL);
++INSERT IGNORE INTO owners VALUES (4, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198', NULL);
++INSERT IGNORE INTO owners VALUES (5, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765', NULL);
++INSERT IGNORE INTO owners VALUES (6, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654', NULL);
++INSERT IGNORE INTO owners VALUES (7, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387', NULL);
++INSERT IGNORE INTO owners VALUES (8, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683', NULL);
++INSERT IGNORE INTO owners VALUES (9, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435', NULL);
++INSERT IGNORE INTO owners VALUES (10, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487', NULL);
+ 
+ INSERT IGNORE INTO pets VALUES (1, 'Leo', '2000-09-07', 1, 1);
+ INSERT IGNORE INTO pets VALUES (2, 'Basil', '2002-08-06', 6, 2);
+diff --git a/src/main/resources/db/mysql/schema.sql b/src/main/resources/db/mysql/schema.sql
+index ed53056..3732e54 100644
+--- a/src/main/resources/db/mysql/schema.sql
++++ b/src/main/resources/db/mysql/schema.sql
+@@ -32,9 +32,20 @@ CREATE TABLE IF NOT EXISTS owners (
+   address VARCHAR(255),
+   city VARCHAR(80),
+   telephone VARCHAR(20),
++  email VARCHAR(255),
+   INDEX(last_name)
+ ) engine=InnoDB;
+ 
++-- Adds owners.email to databases created before the column existed
++SET @add_owner_email = IF(
++  (SELECT COUNT(*) FROM information_schema.columns
++    WHERE table_schema = DATABASE() AND table_name = 'owners' AND column_name = 'email') = 0,
++  'ALTER TABLE owners ADD COLUMN email VARCHAR(255)',
++  'SELECT 1');
++PREPARE add_owner_email FROM @add_owner_email;
++EXECUTE add_owner_email;
++DEALLOCATE PREPARE add_owner_email;
++
+ CREATE TABLE IF NOT EXISTS pets (
+   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   name VARCHAR(30),
+diff --git a/src/main/resources/db/postgres/schema.sql b/src/main/resources/db/postgres/schema.sql
+index 05b450d..fb074d6 100644
+--- a/src/main/resources/db/postgres/schema.sql
++++ b/src/main/resources/db/postgres/schema.sql
+@@ -29,8 +29,11 @@ CREATE TABLE IF NOT EXISTS owners (
+   last_name  TEXT,
+   address    TEXT,
+   city       TEXT,
+-  telephone  TEXT
++  telephone  TEXT,
++  email      TEXT
+ );
++-- Adds owners.email to databases created before the column existed
++ALTER TABLE owners ADD COLUMN IF NOT EXISTS email TEXT;
+ CREATE INDEX IF NOT EXISTS idx_owners_last_name ON owners (last_name);
+ 
+ CREATE TABLE IF NOT EXISTS pets (
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..4d868ed 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -13,6 +13,7 @@ lastName=Last Name
+ address=Address
+ city=City
+ telephone=Telephone
++email=Email
+ owners=Owners
+ addOwner=Add Owner
+ findOwner=Find Owner
+@@ -32,6 +33,8 @@ pets=Pets
+ home=Home
+ error=Error
+ telephone.invalid=Telephone must be a 10-digit number
++email.invalid=Enter an email address like name@example.com
++email.tooLong=Enter an email address of 255 characters or fewer
+ layoutTitle=PetClinic :: a Spring Framework demonstration
+ pet=Pet
+ birthDate=Birth Date
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..71c744b 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -13,6 +13,7 @@ lastName=Nachname
+ address=Adresse
+ city=Stadt
+ telephone=Telefon
++email=E-Mail
+ owners=Besitzer
+ addOwner=Besitzer hinzufügen
+ findOwner=Besitzer finden
+@@ -32,6 +33,8 @@ pets=Haustiere
+ home=Startseite
+ error=Fehler
+ telephone.invalid=Telefonnummer muss aus 10 Ziffern bestehen
++email.invalid=Geben Sie eine E-Mail-Adresse wie name@example.com ein
++email.tooLong=Geben Sie eine E-Mail-Adresse mit höchstens 255 Zeichen ein
+ layoutTitle=PetClinic :: eine Demonstration des Spring Frameworks
+ pet=Haustier
+ birthDate=Geburtsdatum
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..b5e6353 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -13,6 +13,7 @@ lastName=Apellido
+ address=Dirección
+ city=Ciudad
+ telephone=Teléfono
++email=Correo electrónico
+ owners=Propietarios
+ addOwner=Añadir propietario
+ findOwner=Buscar propietario
+@@ -32,6 +33,8 @@ pets=Mascotas
+ home=Inicio
+ error=Error
+ telephone.invalid=El número de teléfono debe tener 10 dígitos
++email.invalid=Introduzca una dirección de correo como name@example.com
++email.tooLong=Introduzca una dirección de correo de 255 caracteres como máximo
+ layoutTitle=PetClinic :: una demostración de Spring Framework
+ pet=Mascota
+ birthDate=Fecha de nacimiento
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..6676d7b 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -13,6 +13,7 @@ lastName=نام خانوادگی
+ address=آدرس
+ city=شهر
+ telephone=تلفن
++email=ایمیل
+ owners=مالکان
+ addOwner=افزودن مالک
+ findOwner=یافتن مالک
+@@ -32,6 +33,8 @@ pets=حیوانات خانگی
+ home=خانه
+ error=خطا
+ telephone.invalid=شماره تلفن باید ۱۰ رقمی باشد
++email.invalid=یک نشانی ایمیل مانند name@example.com وارد کنید
++email.tooLong=یک نشانی ایمیل با حداکثر ۲۵۵ نویسه وارد کنید
+ layoutTitle=PetClinic :: یک نمایش از Spring Framework
+ pet=حیوان خانگی
+ birthDate=تاریخ تولد
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..756cc33 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -15,6 +15,7 @@ lastName=\u0905\u0902\u0924\u093F\u092E \u0928\u093E\u092E
+ address=\u092A\u0924\u093E
+ city=\u0936\u0939\u0930
+ telephone=\u091F\u0947\u0932\u0940\u092B\u094B\u0928
++email=\u0908\u092E\u0947\u0932
+ owners=\u092E\u093E\u0932\u093F\u0915
+ addOwner=\u092E\u093E\u0932\u093F\u0915 \u091C\u094B\u0921\u093C\u0947\u0902
+ findOwner=\u092E\u093E\u0932\u093F\u0915 \u0916\u094B\u091C\u0947\u0902
+@@ -34,6 +35,8 @@ pets=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ home=\u0918\u0930
+ error=\u0924\u094D\u0930\u0941\u091F\u093F
+ telephone.invalid=\u091F\u0947\u0932\u0940\u092B\u094B\u0928 \u090F\u0915 10-\u0905\u0902\u0915\u094B\u0902 \u0915\u0940 \u0938\u0902\u0916\u094D\u092F\u093E \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
++email.invalid=name@example.com \u091C\u0948\u0938\u093E \u0908\u092E\u0947\u0932 \u092A\u0924\u093E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902
++email.tooLong=255 \u092F\u093E \u0909\u0938\u0938\u0947 \u0915\u092E \u0905\u0915\u094D\u0937\u0930\u094B\u0902 \u0915\u093E \u0908\u092E\u0947\u0932 \u092A\u0924\u093E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902
+ layoutTitle=PetClinic :: \u090F\u0915 \u0938\u094D\u092A\u094D\u0930\u093F\u0902\u0917 \u092B\u094D\u0930\u0947\u092E\u0935\u0930\u094D\u0915 \u092A\u094D\u0930\u0926\u0930\u094D\u0936\u0928
+ pet=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ birthDate=\u091C\u0928\u094D\u092E \u0924\u093F\u0925\u093F
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..a1de07e 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -15,6 +15,7 @@ lastName=姓
+ address=住所
+ city=市区町村
+ telephone=電話番号
++email=メールアドレス
+ owners=オーナー一覧
+ addOwner=オーナーを追加
+ findOwner=オーナーを検索
+@@ -34,6 +35,8 @@ pets=ペット
+ home=ホーム
+ error=エラー
+ telephone.invalid=電話番号は10桁の数字で入力してください
++email.invalid=name@example.com のような形式でメールアドレスを入力してください
++email.tooLong=メールアドレスは255文字以内で入力してください
+ layoutTitle=PetClinic :: Spring Framework デモ
+ pet=ペット
+ birthDate=生年月日
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..be26180 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -13,6 +13,7 @@ lastName=성
+ address=주소
+ city=도시
+ telephone=전화번호
++email=이메일
+ owners=소유자 목록
+ addOwner=소유자 추가
+ findOwner=소유자 찾기
+@@ -32,6 +33,8 @@ pets=반려동물
+ home=홈
+ error=오류
+ telephone.invalid=전화번호는 10자리 숫자여야 합니다
++email.invalid=name@example.com과 같은 형식으로 이메일 주소를 입력하세요
++email.tooLong=이메일 주소는 255자 이내로 입력하세요
+ layoutTitle=PetClinic :: Spring Framework 데모
+ pet=반려동물
+ birthDate=생년월일
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..8576529 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -13,6 +13,7 @@ lastName=Sobrenome
+ address=Endereço
+ city=Cidade
+ telephone=Telefone
++email=E-mail
+ owners=Proprietários
+ addOwner=Adicionar proprietário
+ findOwner=Encontrar proprietário
+@@ -32,6 +33,8 @@ pets=Animais de estimação
+ home=Início
+ error=Erro
+ telephone.invalid=O número de telefone deve conter 10 dígitos
++email.invalid=Digite um endereço de e-mail como name@example.com
++email.tooLong=Digite um endereço de e-mail com no máximo 255 caracteres
+ layoutTitle=PetClinic :: uma demonstração do Spring Framework
+ pet=Animal de estimação
+ birthDate=Data de nascimento
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..875b4b0 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -13,6 +13,7 @@ lastName=Фамилия
+ address=Адрес
+ city=Город
+ telephone=Телефон
++email=Эл. почта
+ owners=Владельцы
+ addOwner=Добавить владельца
+ findOwner=Найти владельца
+@@ -32,6 +33,8 @@ pets=Питомцы
+ home=Главная
+ error=Ошибка
+ telephone.invalid=Телефон должен содержать 10 цифр
++email.invalid=Введите адрес электронной почты в формате name@example.com
++email.tooLong=Введите адрес электронной почты не длиннее 255 символов
+ layoutTitle=PetClinic :: демонстрация Spring Framework
+ pet=Питомец
+ birthDate=Дата рождения
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..fd955b7 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -13,6 +13,7 @@ lastName=Soyad
+ address=Adres
+ city=Şehir
+ telephone=Telefon
++email=E-posta
+ owners=Sahipler
+ addOwner=Sahip Ekle
+ findOwner=Sahip Bul
+@@ -32,6 +33,8 @@ pets=Evcil Hayvanlar
+ home=Ana Sayfa
+ error=Hata
+ telephone.invalid=Telefon numarası 10 basamaklı olmalıdır
++email.invalid=name@example.com gibi bir e-posta adresi girin
++email.tooLong=En fazla 255 karakterlik bir e-posta adresi girin
+ layoutTitle=PetClinic :: bir Spring Framework demosu
+ pet=Evcil Hayvan
+ birthDate=Doğum Tarihi
+diff --git a/src/main/resources/templates/owners/createOrUpdateOwnerForm.html b/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
+index 4cd6e11..3c64603 100644
+--- a/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
++++ b/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
+@@ -12,6 +12,7 @@
+       <input th:replace="~{fragments/inputField :: input (#{address}, 'address', 'text')}" />
+       <input th:replace="~{fragments/inputField :: input (#{city}, 'city', 'text')}" />
+       <input th:replace="~{fragments/inputField :: input (#{telephone}, 'telephone', 'text')}" />
++      <input th:replace="~{fragments/inputField :: input (#{email}, 'email', 'text')}" />
+     </div>
+     <div class="form-group">
+       <div class="col-sm-offset-2 col-sm-10">
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..ca596a4 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -31,6 +31,10 @@
+       <th th:text="#{telephone}">Telephone</th>
+       <td th:text="*{telephone}"></td>
+     </tr>
++    <tr>
++      <th th:text="#{email}">Email</th>
++      <td th:text="*{email}"></td>
++    </tr>
+   </table>
+ 
+   <a th:href="@{__${owner.id}__/edit}" class="btn btn-primary" th:text="#{editOwner}">Edit
+diff --git a/src/main/resources/templates/owners/ownersList.html b/src/main/resources/templates/owners/ownersList.html
+index 01223c1..caa9dd7 100644
+--- a/src/main/resources/templates/owners/ownersList.html
++++ b/src/main/resources/templates/owners/ownersList.html
+@@ -13,6 +13,7 @@
+         <th th:text="#{address}" style="width: 200px;">Address</th>
+         <th th:text="#{city}">City</th>
+         <th th:text="#{telephone}" style="width: 120px">Telephone</th>
++        <th th:text="#{email}">Email</th>
+         <th th:text="#{pets}">Pets</th>
+       </tr>
+     </thead>
+@@ -24,6 +25,7 @@
+         <td th:text="${owner.address}" />
+         <td th:text="${owner.city}" />
+         <td th:text="${owner.telephone}" />
++        <td th:text="${owner.email}" />
+         <td><span th:text="${#strings.listJoin(owner.pets, ', ')}" /></td>
+       </tr>
+     </tbody>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+index c8ce4f5..dc9aa11 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+@@ -19,8 +19,13 @@ package org.springframework.samples.petclinic.owner;
+ import org.junit.jupiter.api.BeforeEach;
+ import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.api.condition.DisabledInNativeImage;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.mockito.ArgumentCaptor;
+ import org.springframework.beans.factory.annotation.Autowired;
+ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.context.MessageSource;
+ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.PageImpl;
+ import org.springframework.data.domain.Pageable;
+@@ -28,11 +33,15 @@ import org.springframework.test.context.aot.DisabledInAotMode;
+ import org.springframework.test.context.bean.override.mockito.MockitoBean;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
++import org.springframework.web.util.HtmlUtils;
+ 
+ import java.time.LocalDate;
+ import java.util.List;
++import java.util.Locale;
+ import java.util.Optional;
+ 
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.hamcrest.Matchers.containsString;
+ import static org.hamcrest.Matchers.empty;
+ import static org.hamcrest.Matchers.greaterThan;
+ import static org.hamcrest.Matchers.hasItem;
+@@ -44,6 +53,7 @@ import static org.mockito.ArgumentMatchers.any;
+ import static org.mockito.ArgumentMatchers.anyString;
+ import static org.mockito.ArgumentMatchers.eq;
+ import static org.mockito.BDDMockito.given;
++import static org.mockito.Mockito.never;
+ import static org.mockito.Mockito.times;
+ import static org.mockito.Mockito.verify;
+ import static org.mockito.Mockito.when;
+@@ -70,6 +80,9 @@ class OwnerControllerTests {
+ 	@MockitoBean
+ 	private OwnerRepository owners;
+ 
++	@Autowired
++	private MessageSource messages;
++
+ 	private Owner george() {
+ 		Owner george = new Owner();
+ 		george.setId(TEST_OWNER_ID);
+@@ -78,6 +91,7 @@ class OwnerControllerTests {
+ 		george.setAddress("110 W. Liberty St.");
+ 		george.setCity("Madison");
+ 		george.setTelephone("6085551023");
++		george.setEmail("george@example.com");
+ 		Pet max = new Pet();
+ 		PetType dog = new PetType();
+ 		dog.setName("dog");
+@@ -163,6 +177,81 @@ class OwnerControllerTests {
+ 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
+ 	}
+ 
++	@ParameterizedTest
++	@ValueSource(strings = { "joe", "joe@", "@example.com", "joe@example", "joe bloggs@example.com" })
++	void processCreationFormRejectsInvalidEmail(String email) throws Exception {
++		mockMvc
++			.perform(post("/owners/new").param("firstName", "Joe")
++				.param("lastName", "Bloggs")
++				.param("address", "123 Caramel Street")
++				.param("city", "London")
++				.param("telephone", "1316761638")
++				.param("email", email))
++			.andExpect(status().isOk())
++			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Email"))
++			.andExpect(content().string(containsString("Enter an email address like name@example.com")))
++			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
++		verify(this.owners, never()).save(any(Owner.class));
++	}
++
++	@Test
++	void processCreationFormRejectsEmailLongerThanColumn() throws Exception {
++		String email = "a".repeat(64) + "@" + ("b".repeat(63) + ".").repeat(3) + "com";
++		mockMvc
++			.perform(post("/owners/new").param("firstName", "Joe")
++				.param("lastName", "Bloggs")
++				.param("address", "123 Caramel Street")
++				.param("city", "London")
++				.param("telephone", "1316761638")
++				.param("email", email))
++			.andExpect(status().isOk())
++			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Size"))
++			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
++	}
++
++	@ParameterizedTest
++	@CsvSource({ "'',", "'   ',", "joe@example.com, joe@example.com", "' joe@example.com ', joe@example.com" })
++	void processCreationFormSavesOptionalEmail(String submitted, String saved) throws Exception {
++		mockMvc
++			.perform(post("/owners/new").param("firstName", "Joe")
++				.param("lastName", "Bloggs")
++				.param("address", "123 Caramel Street")
++				.param("city", "London")
++				.param("telephone", "1316761638")
++				.param("email", submitted))
++			.andExpect(status().is3xxRedirection());
++		ArgumentCaptor<Owner> owner = ArgumentCaptor.forClass(Owner.class);
++		verify(this.owners).save(owner.capture());
++		assertThat(owner.getValue().getEmail()).isEqualTo(saved);
++	}
++
++	@ParameterizedTest
++	@ValueSource(strings = { "en", "de", "es", "fa", "hi", "ja", "ko", "pt", "ru", "tr" })
++	void emailTextsAreTranslated(String language) throws Exception {
++		Locale locale = Locale.forLanguageTag(language);
++		String label = this.messages.getMessage("email", null, locale);
++		String invalid = this.messages.getMessage("email.invalid", null, locale);
++
++		mockMvc
++			.perform(post("/owners/{ownerId}/edit", TEST_OWNER_ID).param("email", "not-an-email")
++				.param("lang", language))
++			.andExpect(status().isOk())
++			.andExpect(content().string(containsString(HtmlUtils.htmlEscape(label, "UTF-8"))))
++			.andExpect(content().string(containsString(HtmlUtils.htmlEscape(invalid, "UTF-8"))));
++	}
++
++	@Test
++	void showOwnerAndListDisplayEmail() throws Exception {
++		mockMvc.perform(get("/owners/{ownerId}", TEST_OWNER_ID))
++			.andExpect(content().string(containsString("george@example.com")));
++
++		when(this.owners.findByLastNameStartingWith(anyString(), any(Pageable.class)))
++			.thenReturn(new PageImpl<>(List.of(george(), george())));
++		mockMvc.perform(get("/owners?page=1"))
++			.andExpect(view().name("owners/ownersList"))
++			.andExpect(content().string(containsString("george@example.com")));
++	}
++
+ 	@Test
+ 	void initFindForm() throws Exception {
+ 		mockMvc.perform(get("/owners/find"))
+@@ -244,6 +333,7 @@ class OwnerControllerTests {
+ 			.andExpect(model().attribute("owner", hasProperty("address", is("110 W. Liberty St."))))
+ 			.andExpect(model().attribute("owner", hasProperty("city", is("Madison"))))
+ 			.andExpect(model().attribute("owner", hasProperty("telephone", is("6085551023"))))
++			.andExpect(model().attribute("owner", hasProperty("email", is("george@example.com"))))
+ 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
+ 	}
+ 
+@@ -289,6 +379,7 @@ class OwnerControllerTests {
+ 			.andExpect(model().attribute("owner", hasProperty("address", is("110 W. Liberty St."))))
+ 			.andExpect(model().attribute("owner", hasProperty("city", is("Madison"))))
+ 			.andExpect(model().attribute("owner", hasProperty("telephone", is("6085551023"))))
++			.andExpect(model().attribute("owner", hasProperty("email", is("george@example.com"))))
+ 			.andExpect(model().attribute("owner", hasProperty("pets", not(empty()))))
+ 			.andExpect(model().attribute("owner",
+ 					hasProperty("pets", hasItem(hasProperty("visits", hasSize(greaterThan(0)))))))
+diff --git a/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java b/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
+index 96f90df..889a6c8 100644
+--- a/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/service/ClinicServiceTests.java
+@@ -118,11 +118,14 @@ class ClinicServiceTests {
+ 		owner.setAddress("4, Evans Street");
+ 		owner.setCity("Wollongong");
+ 		owner.setTelephone("4444444444");
++		owner.setEmail("sam.schultz@example.com");
+ 		this.owners.save(owner);
+ 		assertThat(owner.getId()).isNotZero();
+ 
+ 		owners = this.owners.findByLastNameStartingWith("Schultz", pageable);
+ 		assertThat(owners.getTotalElements()).isEqualTo(found + 1);
++		assertThat(this.owners.findById(owner.getId()))
++			.hasValueSatisfying(saved -> assertThat(saved.getEmail()).isEqualTo("sam.schultz@example.com"));
+ 	}
+ 
+ 	@Test

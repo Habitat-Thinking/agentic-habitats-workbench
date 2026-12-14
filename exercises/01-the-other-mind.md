@@ -9,6 +9,8 @@
 | Claude Code | <https://youtu.be/aNHrjvFH1jU> |
 | Copilot CLI | <https://youtu.be/IiBO0Y4WV_8> |
 
+**Run the demo yourself:** [`demos/02-two-prompts/`](../demos/02-two-prompts/README.md), with the same prompts and files as the recording.
+
 ## Everyone, whatever your track
 
 1. **The surprise hunt.** Each pair draws one card, and works in the workbench (or, on the review track, from `review/02/`):
@@ -42,9 +44,9 @@ You have a harness.
    exercises/fresh-copy.sh step-1-precise
    ```
 
-2. In `~/ahw-work/step-1-vague`, start your agent fresh and type the vague prompt. When it's done, ask it: "Why did you do that?"
+2. In `~/ahw-work/step-1-vague`, start your agent fresh and type the vague prompt. When it's done, ask it: "Why did you build it that way?"
 3. In `~/ahw-work/step-1-precise`, start a fresh session and type the precise prompt.
-4. Start one more fresh session, in `~/ahw-work/step-1-vague`, which now holds the vague program, uncommitted. Ask it the same question, word for word: "Why did you do that?"
+4. Start one more fresh session, in `~/ahw-work/step-1-vague`, which now holds the vague program, uncommitted. Ask it the same question, word for word: "Why did you build it that way?"
 5. Compare: the two programs (`git diff` in each copy), and the two answers. Then do your pair's card.
 
 ## Work it

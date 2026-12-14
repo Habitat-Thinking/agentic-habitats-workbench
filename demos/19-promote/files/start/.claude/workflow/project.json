@@ -1,0 +1,7 @@
+{
+	"verification": {
+		"test": { "command": "jest", "scope": "{files}" },
+		"lint": { "command": "eslint", "scope": "{files}" }
+	},
+	"gate": { "serial": "workflow-serial-gate", "final": "workflow-final-gate" }
+}

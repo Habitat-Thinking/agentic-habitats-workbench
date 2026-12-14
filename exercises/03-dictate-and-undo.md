@@ -8,6 +8,8 @@
 
 **Episodes:** *Dictate, then undo*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/05-dictate-undo/`](../demos/05-dictate-undo/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 Before an agent touches anything, prove you can undo it. Two planes are at work: **the model proposes** the edit and the command, and **the harness asks** you before it acts. The way back is neither of them. It's git.

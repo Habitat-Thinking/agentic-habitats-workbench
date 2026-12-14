@@ -35,17 +35,31 @@ You may be on a different track for each step. The readiness check tells you whi
 
 The review track is for anyone who can't, or may not, run an agent: no licence, no network, or a policy that says no. It works from what an agent really did, in the takes behind the published episodes.
 
+## Run the demos yourself
+
+Every demo on the slides can be run again, on your own computer, the way it was recorded: the same prompts, typed exactly, the same files in place, the same permission mode, each run in a fresh session and a clean copy. Then compare your run with the take behind the episode, in `review/`.
+
+```sh
+demos/demo.sh list
+demos/demo.sh 06 show
+demos/demo.sh 06 run 1 claude      # or copilot
+```
+
+`demos/README.md` says what each demo needs and how much of it runs here. If you'd like a guide beside you, start your agent in this folder and ask it to walk you through a demo.
+
 ## Where everything is
 
 | Where | What |
 |---|---|
 | `WORKSHOP.md` | This page |
 | `docs/` | The handout, published at <https://russmiles.github.io/agentic-habitats-workbench/>: the day, Habitat Thinking, each step's ideas and questions, and the decision cards |
+| `demos/` | Every demo on the slides, to run again yourself: the same prompts, files and settings as the recording (`demos/README.md`) |
 | `exercises/` | One page per step of the day, from `00-the-fast-change.md` to `11-promotion-card.md` |
 | `review/` | The review track: each demo's changes, and its transcript or the agent's own messages, per harness |
 | `readiness/` | The readiness check, and what each demo needs (`demos.yaml`) |
 | `world/` | The clinic's database, already in use, for step 2; and read-only views above the vibe line, with their record, for step 10 |
 | `.claude/skills/workshop-readiness/` | The readiness check as a skill, for Claude Code and Copilot CLI |
+| `.claude/skills/demo-guide/` | A guide for re-running a demo: ask your agent to walk you through one |
 | Everything else | Spring PetClinic, the application we work on |
 
 Each exercise starts your agent in a clean copy of the application, made by `exercises/fresh-copy.sh`, so it sees only the code.

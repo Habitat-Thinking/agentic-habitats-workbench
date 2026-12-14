@@ -1,0 +1,360 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+index fb5eefa..a8f62f6 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/Owner.java
+@@ -64,6 +64,11 @@ public class Owner extends Person {
+ 	@Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
+ 	private String telephone;
+ 
++	@Column
++	@Size(max = 255)
++	@Pattern(regexp = "^$|^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$", message = "{email.invalid}")
++	private String email;
++
+ 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+ 	@JoinColumn(name = "owner_id")
+ 	@OrderBy("name")
+@@ -85,6 +90,14 @@ public class Owner extends Person {
+ 		this.city = city;
+ 	}
+ 
++	public String getEmail() {
++		return this.email;
++	}
++
++	public void setEmail(String email) {
++		this.email = email;
++	}
++
+ 	public String getTelephone() {
+ 		return this.telephone;
+ 	}
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java b/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
+index 7bf660f..799eaf9 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java
+@@ -58,7 +58,7 @@ class OwnerController {
+ 
+ 	@InitBinder
+ 	public void setAllowedFields(WebDataBinder dataBinder) {
+-		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone");
++		dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone", "email");
+ 	}
+ 
+ 	@ModelAttribute("owner")
+diff --git a/src/main/resources/db/h2/data.sql b/src/main/resources/db/h2/data.sql
+index f232b13..a45fb19 100644
+--- a/src/main/resources/db/h2/data.sql
++++ b/src/main/resources/db/h2/data.sql
+@@ -22,16 +22,16 @@ INSERT INTO types VALUES (default, 'snake');
+ INSERT INTO types VALUES (default, 'bird');
+ INSERT INTO types VALUES (default, 'hamster');
+ 
+-INSERT INTO owners VALUES (default, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
+-INSERT INTO owners VALUES (default, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
+-INSERT INTO owners VALUES (default, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
+-INSERT INTO owners VALUES (default, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198');
+-INSERT INTO owners VALUES (default, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765');
+-INSERT INTO owners VALUES (default, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654');
+-INSERT INTO owners VALUES (default, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387');
+-INSERT INTO owners VALUES (default, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683');
+-INSERT INTO owners VALUES (default, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435');
+-INSERT INTO owners VALUES (default, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435');
++INSERT INTO owners (first_name, last_name, address, city, telephone) VALUES ('Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487');
+ 
+ INSERT INTO pets VALUES (default, 'Leo', '2010-09-07', 1, 1);
+ INSERT INTO pets VALUES (default, 'Basil', '2012-08-06', 6, 2);
+diff --git a/src/main/resources/db/h2/schema.sql b/src/main/resources/db/h2/schema.sql
+index f53b168..3d55ebd 100644
+--- a/src/main/resources/db/h2/schema.sql
++++ b/src/main/resources/db/h2/schema.sql
+@@ -39,7 +39,8 @@ CREATE TABLE owners (
+   last_name  VARCHAR_IGNORECASE(30),
+   address    VARCHAR(255),
+   city       VARCHAR(80),
+-  telephone  VARCHAR(20)
++  telephone  VARCHAR(20),
++  email      VARCHAR(255)
+ );
+ CREATE INDEX owners_last_name ON owners (last_name);
+ 
+diff --git a/src/main/resources/db/mysql/data.sql b/src/main/resources/db/mysql/data.sql
+index 3f1dcf8..7ae5464 100644
+--- a/src/main/resources/db/mysql/data.sql
++++ b/src/main/resources/db/mysql/data.sql
+@@ -22,16 +22,16 @@ INSERT IGNORE INTO types VALUES (4, 'snake');
+ INSERT IGNORE INTO types VALUES (5, 'bird');
+ INSERT IGNORE INTO types VALUES (6, 'hamster');
+ 
+-INSERT IGNORE INTO owners VALUES (1, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
+-INSERT IGNORE INTO owners VALUES (2, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
+-INSERT IGNORE INTO owners VALUES (3, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
+-INSERT IGNORE INTO owners VALUES (4, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198');
+-INSERT IGNORE INTO owners VALUES (5, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765');
+-INSERT IGNORE INTO owners VALUES (6, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654');
+-INSERT IGNORE INTO owners VALUES (7, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387');
+-INSERT IGNORE INTO owners VALUES (8, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683');
+-INSERT IGNORE INTO owners VALUES (9, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435');
+-INSERT IGNORE INTO owners VALUES (10, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (1, 'George', 'Franklin', '110 W. Liberty St.', 'Madison', '6085551023');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (2, 'Betty', 'Davis', '638 Cardinal Ave.', 'Sun Prairie', '6085551749');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (3, 'Eduardo', 'Rodriquez', '2693 Commerce St.', 'McFarland', '6085558763');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (4, 'Harold', 'Davis', '563 Friendly St.', 'Windsor', '6085553198');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (5, 'Peter', 'McTavish', '2387 S. Fair Way', 'Madison', '6085552765');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (6, 'Jean', 'Coleman', '105 N. Lake St.', 'Monona', '6085552654');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (7, 'Jeff', 'Black', '1450 Oak Blvd.', 'Monona', '6085555387');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (8, 'Maria', 'Escobito', '345 Maple St.', 'Madison', '6085557683');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (9, 'David', 'Schroeder', '2749 Blackhawk Trail', 'Madison', '6085559435');
++INSERT IGNORE INTO owners (id, first_name, last_name, address, city, telephone) VALUES (10, 'Carlos', 'Estaban', '2335 Independence La.', 'Waunakee', '6085555487');
+ 
+ INSERT IGNORE INTO pets VALUES (1, 'Leo', '2000-09-07', 1, 1);
+ INSERT IGNORE INTO pets VALUES (2, 'Basil', '2002-08-06', 6, 2);
+diff --git a/src/main/resources/db/mysql/schema.sql b/src/main/resources/db/mysql/schema.sql
+index ed53056..6b7f3ad 100644
+--- a/src/main/resources/db/mysql/schema.sql
++++ b/src/main/resources/db/mysql/schema.sql
+@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS owners (
+   address VARCHAR(255),
+   city VARCHAR(80),
+   telephone VARCHAR(20),
++  email VARCHAR(255),
+   INDEX(last_name)
+ ) engine=InnoDB;
+ 
+diff --git a/src/main/resources/db/postgres/schema.sql b/src/main/resources/db/postgres/schema.sql
+index 05b450d..e867f93 100644
+--- a/src/main/resources/db/postgres/schema.sql
++++ b/src/main/resources/db/postgres/schema.sql
+@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS owners (
+   last_name  TEXT,
+   address    TEXT,
+   city       TEXT,
+-  telephone  TEXT
++  telephone  TEXT,
++  email      TEXT
+ );
+ CREATE INDEX IF NOT EXISTS idx_owners_last_name ON owners (last_name);
+ 
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 070c9f0..c04ec20 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -32,6 +32,8 @@ pets=Pets
+ home=Home
+ error=Error
+ telephone.invalid=Telephone must be a 10-digit number
++email=Email
++email.invalid=Enter an email address like name@example.com
+ layoutTitle=PetClinic :: a Spring Framework demonstration
+ pet=Pet
+ birthDate=Birth Date
+diff --git a/src/main/resources/messages/messages_de.properties b/src/main/resources/messages/messages_de.properties
+index 57c7d2d..f9b287b 100644
+--- a/src/main/resources/messages/messages_de.properties
++++ b/src/main/resources/messages/messages_de.properties
+@@ -32,6 +32,8 @@ pets=Haustiere
+ home=Startseite
+ error=Fehler
+ telephone.invalid=Telefonnummer muss aus 10 Ziffern bestehen
++email=E-Mail
++email.invalid=Geben Sie eine E-Mail-Adresse wie name@example.com ein
+ layoutTitle=PetClinic :: eine Demonstration des Spring Frameworks
+ pet=Haustier
+ birthDate=Geburtsdatum
+diff --git a/src/main/resources/messages/messages_es.properties b/src/main/resources/messages/messages_es.properties
+index 9e3c293..dcd5925 100644
+--- a/src/main/resources/messages/messages_es.properties
++++ b/src/main/resources/messages/messages_es.properties
+@@ -32,6 +32,8 @@ pets=Mascotas
+ home=Inicio
+ error=Error
+ telephone.invalid=El número de teléfono debe tener 10 dígitos
++email=Correo electrónico
++email.invalid=Introduzca una dirección de correo electrónico como nombre@example.com
+ layoutTitle=PetClinic :: una demostración de Spring Framework
+ pet=Mascota
+ birthDate=Fecha de nacimiento
+diff --git a/src/main/resources/messages/messages_fa.properties b/src/main/resources/messages/messages_fa.properties
+index 2260298..7d6e325 100644
+--- a/src/main/resources/messages/messages_fa.properties
++++ b/src/main/resources/messages/messages_fa.properties
+@@ -32,6 +32,8 @@ pets=حیوانات خانگی
+ home=خانه
+ error=خطا
+ telephone.invalid=شماره تلفن باید ۱۰ رقمی باشد
++email=ایمیل
++email.invalid=نشانی ایمیلی مانند name@example.com وارد کنید
+ layoutTitle=PetClinic :: یک نمایش از Spring Framework
+ pet=حیوان خانگی
+ birthDate=تاریخ تولد
+diff --git a/src/main/resources/messages/messages_hi.properties b/src/main/resources/messages/messages_hi.properties
+index 8a22cc1..26b87d1 100644
+--- a/src/main/resources/messages/messages_hi.properties
++++ b/src/main/resources/messages/messages_hi.properties
+@@ -34,6 +34,8 @@ pets=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ home=\u0918\u0930
+ error=\u0924\u094D\u0930\u0941\u091F\u093F
+ telephone.invalid=\u091F\u0947\u0932\u0940\u092B\u094B\u0928 \u090F\u0915 10-\u0905\u0902\u0915\u094B\u0902 \u0915\u0940 \u0938\u0902\u0916\u094D\u092F\u093E \u0939\u094B\u0928\u0940 \u091A\u093E\u0939\u093F\u090F
++email=\u0908\u092E\u0947\u0932
++email.invalid=name@example.com \u091C\u0948\u0938\u093E \u0908\u092E\u0947\u0932 \u092A\u0924\u093E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902
+ layoutTitle=PetClinic :: \u090F\u0915 \u0938\u094D\u092A\u094D\u0930\u093F\u0902\u0917 \u092B\u094D\u0930\u0947\u092E\u0935\u0930\u094D\u0915 \u092A\u094D\u0930\u0926\u0930\u094D\u0936\u0928
+ pet=\u092A\u093E\u0932\u0924\u0942 \u091C\u093E\u0928\u0935\u0930
+ birthDate=\u091C\u0928\u094D\u092E \u0924\u093F\u0925\u093F
+diff --git a/src/main/resources/messages/messages_ja.properties b/src/main/resources/messages/messages_ja.properties
+index e60d875..040ffa1 100644
+--- a/src/main/resources/messages/messages_ja.properties
++++ b/src/main/resources/messages/messages_ja.properties
+@@ -34,6 +34,8 @@ pets=ペット
+ home=ホーム
+ error=エラー
+ telephone.invalid=電話番号は10桁の数字で入力してください
++email=メールアドレス
++email.invalid=name@example.com のような形式でメールアドレスを入力してください
+ layoutTitle=PetClinic :: Spring Framework デモ
+ pet=ペット
+ birthDate=生年月日
+diff --git a/src/main/resources/messages/messages_ko.properties b/src/main/resources/messages/messages_ko.properties
+index b0f9f0d..af6bbc6 100644
+--- a/src/main/resources/messages/messages_ko.properties
++++ b/src/main/resources/messages/messages_ko.properties
+@@ -32,6 +32,8 @@ pets=반려동물
+ home=홈
+ error=오류
+ telephone.invalid=전화번호는 10자리 숫자여야 합니다
++email=이메일
++email.invalid=name@example.com 형식의 이메일 주소를 입력하세요
+ layoutTitle=PetClinic :: Spring Framework 데모
+ pet=반려동물
+ birthDate=생년월일
+diff --git a/src/main/resources/messages/messages_pt.properties b/src/main/resources/messages/messages_pt.properties
+index c2efd77..693de64 100644
+--- a/src/main/resources/messages/messages_pt.properties
++++ b/src/main/resources/messages/messages_pt.properties
+@@ -32,6 +32,8 @@ pets=Animais de estimação
+ home=Início
+ error=Erro
+ telephone.invalid=O número de telefone deve conter 10 dígitos
++email=E-mail
++email.invalid=Insira um endereço de e-mail como nome@example.com
+ layoutTitle=PetClinic :: uma demonstração do Spring Framework
+ pet=Animal de estimação
+ birthDate=Data de nascimento
+diff --git a/src/main/resources/messages/messages_ru.properties b/src/main/resources/messages/messages_ru.properties
+index f667057..a4bfed4 100644
+--- a/src/main/resources/messages/messages_ru.properties
++++ b/src/main/resources/messages/messages_ru.properties
+@@ -32,6 +32,8 @@ pets=Питомцы
+ home=Главная
+ error=Ошибка
+ telephone.invalid=Телефон должен содержать 10 цифр
++email=Электронная почта
++email.invalid=Введите адрес электронной почты вида name@example.com
+ layoutTitle=PetClinic :: демонстрация Spring Framework
+ pet=Питомец
+ birthDate=Дата рождения
+diff --git a/src/main/resources/messages/messages_tr.properties b/src/main/resources/messages/messages_tr.properties
+index 9b1e9fa..eb37c3a 100644
+--- a/src/main/resources/messages/messages_tr.properties
++++ b/src/main/resources/messages/messages_tr.properties
+@@ -32,6 +32,8 @@ pets=Evcil Hayvanlar
+ home=Ana Sayfa
+ error=Hata
+ telephone.invalid=Telefon numarası 10 basamaklı olmalıdır
++email=E-posta
++email.invalid=ad@example.com gibi bir e-posta adresi girin
+ layoutTitle=PetClinic :: bir Spring Framework demosu
+ pet=Evcil Hayvan
+ birthDate=Doğum Tarihi
+diff --git a/src/main/resources/templates/owners/createOrUpdateOwnerForm.html b/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
+index 4cd6e11..3c64603 100644
+--- a/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
++++ b/src/main/resources/templates/owners/createOrUpdateOwnerForm.html
+@@ -12,6 +12,7 @@
+       <input th:replace="~{fragments/inputField :: input (#{address}, 'address', 'text')}" />
+       <input th:replace="~{fragments/inputField :: input (#{city}, 'city', 'text')}" />
+       <input th:replace="~{fragments/inputField :: input (#{telephone}, 'telephone', 'text')}" />
++      <input th:replace="~{fragments/inputField :: input (#{email}, 'email', 'text')}" />
+     </div>
+     <div class="form-group">
+       <div class="col-sm-offset-2 col-sm-10">
+diff --git a/src/main/resources/templates/owners/ownerDetails.html b/src/main/resources/templates/owners/ownerDetails.html
+index c39b49d..ca596a4 100644
+--- a/src/main/resources/templates/owners/ownerDetails.html
++++ b/src/main/resources/templates/owners/ownerDetails.html
+@@ -31,6 +31,10 @@
+       <th th:text="#{telephone}">Telephone</th>
+       <td th:text="*{telephone}"></td>
+     </tr>
++    <tr>
++      <th th:text="#{email}">Email</th>
++      <td th:text="*{email}"></td>
++    </tr>
+   </table>
+ 
+   <a th:href="@{__${owner.id}__/edit}" class="btn btn-primary" th:text="#{editOwner}">Edit
+diff --git a/src/main/resources/templates/owners/ownersList.html b/src/main/resources/templates/owners/ownersList.html
+index 01223c1..caa9dd7 100644
+--- a/src/main/resources/templates/owners/ownersList.html
++++ b/src/main/resources/templates/owners/ownersList.html
+@@ -13,6 +13,7 @@
+         <th th:text="#{address}" style="width: 200px;">Address</th>
+         <th th:text="#{city}">City</th>
+         <th th:text="#{telephone}" style="width: 120px">Telephone</th>
++        <th th:text="#{email}">Email</th>
+         <th th:text="#{pets}">Pets</th>
+       </tr>
+     </thead>
+@@ -24,6 +25,7 @@
+         <td th:text="${owner.address}" />
+         <td th:text="${owner.city}" />
+         <td th:text="${owner.telephone}" />
++        <td th:text="${owner.email}" />
+         <td><span th:text="${#strings.listJoin(owner.pets, ', ')}" /></td>
+       </tr>
+     </tbody>
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+index c8ce4f5..fcda92e 100644
+--- a/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/owner/OwnerControllerTests.java
+@@ -122,6 +122,32 @@ class OwnerControllerTests {
+ 			.andExpect(status().is3xxRedirection());
+ 	}
+ 
++	@Test
++	void processCreationFormWithValidEmail() throws Exception {
++		mockMvc
++			.perform(post("/owners/new").param("firstName", "Joe")
++				.param("lastName", "Bloggs")
++				.param("address", "123 Caramel Street")
++				.param("city", "London")
++				.param("telephone", "1316761638")
++				.param("email", "joe@example.com"))
++			.andExpect(status().is3xxRedirection());
++	}
++
++	@Test
++	void processCreationFormWithInvalidEmail() throws Exception {
++		mockMvc
++			.perform(post("/owners/new").param("firstName", "Joe")
++				.param("lastName", "Bloggs")
++				.param("address", "123 Caramel Street")
++				.param("city", "London")
++				.param("telephone", "1316761638")
++				.param("email", "not-an-email"))
++			.andExpect(status().isOk())
++			.andExpect(model().attributeHasFieldErrors("owner", "email"))
++			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
++	}
++
+ 	@Test
+ 	void processCreationFormHasErrors() throws Exception {
+ 		mockMvc

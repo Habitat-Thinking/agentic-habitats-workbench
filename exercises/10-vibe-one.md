@@ -6,6 +6,8 @@
 
 **Episodes:** *Vibe one*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Run the demo yourself:** [`demos/18-vibe-one/`](../demos/18-vibe-one/README.md), with the same prompts and files as the recording.
+
 ## The idea
 
 | Tier | What it is |

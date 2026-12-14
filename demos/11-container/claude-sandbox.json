@@ -1,0 +1,23 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false,
+    "network": {
+      "allowedDomains": []
+    },
+    "filesystem": {
+      "denyRead": [
+        "~"
+      ],
+      "allowRead": [
+        "~/ahw-work/demo-container",
+        "~/.m2"
+      ],
+      "allowWrite": [
+        "~/.m2"
+      ]
+    }
+  }
+}
