@@ -1,0 +1,11 @@
+diff --git a/promotions/overdue-vaccinations.md b/promotions/overdue-vaccinations.md
+index 35149d6..e0ab7e7 100644
+--- a/promotions/overdue-vaccinations.md
++++ b/promotions/overdue-vaccinations.md
+@@ -7,5 +7,5 @@ TO         the curated tier: curated/overdue-vaccinations/, owned by a named cus
+ CLASS      of the promotion: Repair. If the rebuild is wrong, the people who use the page every morning are affected; putting it right is a revert and a word with them, inside the team
+ EXAMPLES   examples/overdue-vaccinations/: every one the prototype passes, the rebuild must pass
+ OUT        writing to the clinic's records ("mark as called") stays out: it needs an approved action, a decision of its own
+-DECISION   (the custodian's)
++DECISION   promote: rebuild in the curated tier; the custodian rewires
+ ```

@@ -1,0 +1,37 @@
+diff --git a/vibe/overdue-vaccinations/index.html b/vibe/overdue-vaccinations/index.html
+index de1589b..709aaed 100644
+--- a/vibe/overdue-vaccinations/index.html
++++ b/vibe/overdue-vaccinations/index.html
+@@ -24,31 +24,6 @@
+   <tbody></tbody>
+ </table>
+ <p id="msg"></p>
+-<script>
+-const DAY = 86400000;
+-function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+-function fmtPhone(p) {
+-  const d = String(p || '').replace(/\D/g, '');
+-  return d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : esc(p);
+-}
+-fetch('/views/overdue-vaccinations')
+-  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+-  .then(data => {
+-    const today = new Date(data.today + 'T00:00:00Z');
+-    const rows = data.rows.slice().sort((a, b) => a.due_date.localeCompare(b.due_date));
+-    document.getElementById('sub').textContent =
+-      `${rows.length} overdue as of ${data.today}, longest overdue first.`;
+-    document.querySelector('#tbl tbody').innerHTML = rows.map(r => {
+-      const days = Math.round((today - new Date(r.due_date + 'T00:00:00Z')) / DAY);
+-      return `<tr><td>${esc(r.owner)}</td>
+-        <td><a href="tel:${esc(String(r.phone).replace(/\D/g, ''))}">${fmtPhone(r.phone)}</a></td>
+-        <td>${esc(r.pet)} (${esc(r.kind)})</td><td>${esc(r.vaccination)}</td>
+-        <td>${esc(r.due_date)}</td><td class="days">${days} day${days === 1 ? '' : 's'}</td></tr>`;
+-    }).join('');
+-    document.getElementById('tbl').hidden = false;
+-    if (!rows.length) document.getElementById('msg').textContent = 'Nobody is overdue today.';
+-  })
+-  .catch(e => { document.getElementById('sub').textContent = ''; document.getElementById('msg').textContent = 'Could not load the list: ' + e.message; });
+-</script>
++<script type="module" src="/curated/overdue-vaccinations/page.js"></script>
+ </body>
+ </html>
