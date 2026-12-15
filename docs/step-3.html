@@ -15,7 +15,7 @@
 </header>
 <main>
 
-<p class="eyebrow">Step 3 · 25 minutes · In the system · Level 1</p>
+<p class="eyebrow">Step 3 · 30 minutes · In the system · Level 1</p>
 <h1>Dictate, and prove you can undo</h1>
 <p class="lead">Before an agent touches anything, prove you can undo it.</p>
 
@@ -27,6 +27,19 @@
 <h2>Ideas, just in time</h2>
 <h3>Level 1 · Dictating</h3>
 <p>You decide every step. The agent types. It’s a mode you choose, not a beginner’s level: for a change you could make yourself, where you want to see every edit land, and the level to step down to when you can’t say what the automation is doing.</p>
+<h3>Inside the agent: the loop</h3>
+<div class="ask">
+<p class="eyebrow">Ask your neighbour, first</p>
+<ul><li>What happens between you pressing Enter and the file changing? Draw it, if it helps.</li></ul>
+</div>
+<p>A model, in a loop, inside a harness:</p>
+<div class="grid">
+<div class="panel"><h3>1 · The harness assembles the context</h3><p>Its own instructions, <code>AGENTS.md</code>, the tools, the conversation, your request.</p></div>
+<div class="panel"><h3>2 · The model writes the next thing</h3><p>An answer, or a tool call: read this file, run the tests, change these lines.</p></div>
+<div class="panel"><h3>3 · The harness checks, then acts</h3><p>Allowed, asks you, or refused. Then it runs the tool, on your machine.</p></div>
+<div class="panel"><h3>4 · The harness puts the result back</h3><p>The file, the failing test, the refusal: added to the context.</p></div>
+</div>
+<p>Then round again, until the model stops asking for tools. <b>The model only ever writes the next thing. Everything it does, the harness does for it.</b> The picture comes back three times today: where a rule lives (step 5), what the platform decides (step 7) and where hooks run (step 8).</p>
 <h3>Two planes</h3>
 <div class="grid">
 <div class="panel"><h3>The model proposes</h3><p>It writes the edit and picks the command. It runs remotely, and remembers nothing between sessions.</p></div>
