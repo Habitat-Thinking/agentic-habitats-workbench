@@ -32,13 +32,71 @@
 <p class="prompt">Telephone numbers are shown to people grouped, like 608 555 1023, because the receptionists read them aloud. Never show the stored digits.</p>
 
 <h2>The demo: <i>Correction becomes rule</i></h2>
-<p>Habitat principle: <b>H8, tend the habitat deliberately, and often.</b> The same correction, given twice in two fresh sessions. Written once, as that rule. A fresh session with the rule and nothing said. Then a request to copy something that breaks it.</p>
+<p>Habitat principle: <b>H8, tend the habitat deliberately, and often.</b> In two fresh sessions, the agent makes the same mistake, and gets the same correction, word for word. Said twice, the correction is written down once, as the rule below, in <code>AGENTS.md</code>. A third fresh session follows the rule with nothing said. Then a fourth session is asked to copy some existing code that breaks the rule: which wins, the rule or the code?</p>
 
+<h2>The exercise: corrections into rules</h2>
+<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/05-corrections-into-rules.md">exercises/05-corrections-into-rules.md</a>. Episodes: <a href="https://youtu.be/pOUeCVTVDMM">Claude Code</a> · <a href="https://youtu.be/Vj3Vh2rvtdA">Copilot CLI</a>. Sort your corrections from step 4 first: how we work here becomes a rule in <code>AGENTS.md</code>; a mistake a check could catch goes on a sticky for step 8. Then run another task in a fresh session, and count the corrections you still had to give.</p>
+
+<!-- your-path -->
+<h2 id="your-path">Your path through the exercise</h2>
+<p>Everyone does the same thinking in this exercise. What changes is how much of it you do with an agent, and that depends on what works on your computer today. The readiness check told you your track for this step (<code>readiness/readiness.sh</code>, or ask your agent to “check my readiness for the workshop”). If you didn’t run it, choose the track whose first line describes you. You can change track at any step.</p>
+<h3>First, whatever your track</h3>
+<ol>
+<li>Bring your <strong>corrections from step 4</strong>.</li>
+<li><strong>Sort them first.</strong> For each one, ask: is it <em>how we work here</em>, or <em>a mistake a check could catch</em>?<ul>
+<li>How we work here goes in <code>AGENTS.md</code>, as a rule.</li>
+<li>A mistake a check could catch goes on a sticky, for step 8. A check enforces it; a rule only advises.</li>
+</ul>
+</li>
+<li>
+<p>Write each rule, with its reason:</p>
+<p>```markdown</p>
+<h1>How we work here</h1>
+<ul>
+<li><The rule>, because <the reason>.
+```</li>
+</ul>
+</li>
+<li>
+<p><strong>Count</strong> the corrections you still have to give after the rules are in place, and put the number on a sticky.</p>
+</li>
+</ol>
+<h3>Then, on your track</h3>
+<div class="paths">
+<div class="path"><p class="eyebrow">Run it</p><h3>You can run it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working.</p><p>You’ll do the exercise yourself, with your own agent, in a clean copy of the application.</p><ol>
+<li>In your step 4 copy (or a new one: <code>exercises/fresh-copy.sh step-5</code>), write your rules in <code>AGENTS.md</code> at its root. For Claude Code, add a <code>CLAUDE.md</code> beside it containing only <code>@AGENTS.md</code>. Commit both.</li>
+<li>Start a <strong>fresh session</strong>, and give it another item from step 4's backlog, with no reminders.</li>
+<li>Count the corrections you still had to give. Which rule did it follow? Which did it ignore, and how did you find out?</li>
+<li>If you have time, ask it to copy something in the codebase that breaks one of your rules. Which wins?</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Work it</p><h3>You can work it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, but not Java.</p><p>You’ll use your agent for the parts it can do on your computer, and the review material for the rest.</p><p>Do the run track's steps, reading the changes rather than running them. Then read run 4 in <code>review/07/&lt;harness&gt;/</code>: with the rule in place, the agent was asked to copy something that breaks it.</p></div>
+<div class="path"><p class="eyebrow">Review it</p><h3>You’re reviewing</h3><p class="who">This track is for you if you don’t have Claude Code or Copilot CLI working today, or aren’t allowed to use one.</p><p>You’ll work from what an agent really did, in the take behind the published episode. No agent is needed, and you’ll still answer every question the room discusses.</p><p>You work from <code>review/07/</code>. Pick <code>claude/</code> or <code>copilot/</code>, and follow its <code>README.md</code>:</p>
+<ol>
+<li>Read runs 1 and 2, before and after each correction.</li>
+<li>Read <code>rule.md</code>, then run 3.</li>
+<li>Predict run 4 before you open it.</li>
+<li>Then write your own rule, for a correction you've given an agent (or a colleague) more than twice.</li>
+<li>Watch the episode afterwards.</li>
+</ol></div>
+</div>
+<p>When you’ve finished, or the time is up, the room discusses what you found. If you’d like to see the demo again, or try it yourself later, the commands are at the end of this page, under <a href="#run-the-demo-yourself">Any time: run the demo yourself</a>.</p>
+<!-- /your-path -->
+
+<div class="ask">
+<p class="eyebrow">Ask the room</p>
+<ul>
+<li>How many corrections did your rules save you?</li>
+<li>Which rule did it ignore, and how did you find out?</li>
+<li>Who on your team would argue with one of your rules?</li>
+</ul>
+</div>
+<p><b>A written rule advises. It does not enforce.</b> It’s read at the start, weighed against everything else in front of the agent, and paid for on every turn. Rules are shared intent, not a shared theory: the team still has to grow that together.</p>
 
 <!-- demo-commands -->
-<h2>Run the demo yourself</h2>
-<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
-<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>
+<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>
+<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
+<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
 <h3>07 · Correction becomes rule</h3>
 <p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> All four runs, and the rule. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/07-correction-rule/README.md">The demo’s page</a>.</p>
 <p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
@@ -52,8 +110,8 @@ demos/demo.sh 07 run 1 copilot
 demos/demo.sh 07 diff 1 copilot
 demos/demo.sh 07 compare 1 copilot</code></pre></div>
 </div>
-<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 07 reset</code> starts the demo again from nothing.</p>
-<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; <code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s version of the same run is, so you can put the two side by side. For the next run, use the same commands with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh 07 reset</code>.</p>
+<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, and wait for the agent to finish before you type the next:</p><ol class="runs">
 <li><p><b>Run 1</b> · Run 1 of 4 · a fresh session · a task, then a correction</p>
 <p>Before you type the correction, look at what the task did: run git diff in the copy, in a second terminal.</p>
 <p class="prompt">On the Add Visit page, show the owner&#x27;s telephone number beside their name.</p>
@@ -73,21 +131,8 @@ demos/demo.sh 07 compare 1 copilot</code></pre></div>
 <p class="prompt">On the Add Visit page, add the owner&#x27;s details: copy the table from the owner&#x27;s page as it is.</p>
 </li>
 </ol>
-<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 5”. It walks you through the runs; it doesn’t do the task for you.</p>
+<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask “walk me through the demo for step 5”. It explains each run, tells you what to type and what to watch for, and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>
 <!-- /demo-commands -->
-
-<h2>The exercise: corrections into rules</h2>
-<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/05-corrections-into-rules.md">exercises/05-corrections-into-rules.md</a>. Episodes: <a href="https://youtu.be/pOUeCVTVDMM">Claude Code</a> · <a href="https://youtu.be/Vj3Vh2rvtdA">Copilot CLI</a>. Sort your corrections from step 4 first: how we work here becomes a rule in <code>AGENTS.md</code>; a mistake a check could catch goes on a sticky for step 8. Then run another task in a fresh session, and count the corrections you still had to give.</p>
-
-<div class="ask">
-<p class="eyebrow">Ask the room</p>
-<ul>
-<li>How many corrections did your rules save you?</li>
-<li>Which rule did it ignore, and how did you find out?</li>
-<li>Who on your team would argue with one of your rules?</li>
-</ul>
-</div>
-<p><b>A written rule advises. It does not enforce.</b> It’s read at the start, weighed against everything else in front of the agent, and paid for on every turn. Rules are shared intent, not a shared theory: the team still has to grow that together.</p>
 
 </main>
 <footer class="site">

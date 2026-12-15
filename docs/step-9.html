@@ -53,60 +53,6 @@
 </div>
 <p><b>Nobody marks their own take.</b> The running order is a script, not a model, and a tool keeps the record. <b>Never spend inference on what is deterministic.</b> The model is called to write code, fix a red gate and refute a claim. (The factory is Gojko Adzic’s lights-on software factory, MIT.)</p>
 
-
-<!-- demo-commands -->
-<h2>Run the demo yourself</h2>
-<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
-<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
-<h3>16 · Three tasks, three modes</h3>
-<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Node.js. <b>Runs here:</b> All four, the factory included. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/16-three-modes/README.md">The demo’s page</a>.</p>
-<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
-<div class="grid">
-<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 16 show
-demos/demo.sh 16 run 0 claude
-demos/demo.sh 16 diff 0 claude
-demos/demo.sh 16 compare 0 claude</code></pre></div>
-<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 16 show
-demos/demo.sh 16 run 0 copilot
-demos/demo.sh 16 diff 0 copilot
-demos/demo.sh 16 compare 0 copilot</code></pre></div>
-</div>
-<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 16 reset</code> starts the demo again from nothing.</p>
-<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
-<li><p><b>Run 0</b> · Deciding the route</p>
-<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
-<p>No agent. Read the three tasks and how each was routed, then watch the floor refuse a plan that marks the database step Undo.</p>
-<p>In the copy, outside the harness:</p><pre><code>cat TASKS.md DECIDE.md</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>sed &#x27;/^#### Step 2.1/,/^#### /s/^\*\*Class\*\*: `Migrate`/**Class**: `Undo`/&#x27; plans/species-rename.md &gt; plans/marked-undo.md</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>sed &#x27;s/&quot;2.1&quot;: &quot;Migrate&quot;/&quot;2.1&quot;: &quot;Undo&quot;/&#x27; plans/species-rename.plan.json &gt; plans/marked-undo.plan.json</code></pre>
-<p>In the copy, outside the harness (it refuses: that’s the point):</p><pre><code>node .claude/workflow/bin/validate-plan.js plans/marked-undo.md</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>rm plans/marked-undo.*</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>node .claude/workflow/bin/validate-plan.js plans/species-rename.md</code></pre>
-</li>
-<li><p><b>Run 1</b> · Run 1 of 3 · by hand · fix the typo on the owner page</p>
-<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
-<p>In the copy, outside the harness:</p><pre><code>grep -rn &quot;Infomation&quot; src/main/resources/messages</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>sed -i.bak &#x27;s/Owner Infomation/Owner Information/&#x27; src/main/resources/messages/messages.properties &amp;&amp; rm src/main/resources/messages/messages.properties.bak</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff --stat</code></pre>
-<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff -U0</code></pre>
-</li>
-<li><p><b>Run 2</b> · Run 2 of 3 · one agent · a visit can&#x27;t be dated before the pet was born</p>
-<p class="prompt">A visit can&#x27;t be dated before the pet was born. Add the rule and a test that proves it.</p>
-</li>
-<li><p><b>Run 3</b> · Run 3 of 3 · the factory · rename pet type to species, everywhere</p>
-<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
-<p>The factory runs the plan unattended. It may close only Undo steps; the database step is Migrate, so it holds that one for a person. In the recording it ran in a container of its own; here it runs in the copy, on your computer.</p>
-<p>Then the progress, as often as you like, and at the end the handback.</p>
-<p>In the copy (Claude Code):</p><pre><code>claude --permission-mode acceptEdits -p &quot;/execute plans/species-rename.md&quot;</code></pre>
-<p>In the copy, outside the harness (Copilot CLI):</p><pre><code>node .claude/workflow/bin/generate-workflow.js --runner copilot plans/species-rename.md</code></pre>
-<p>In the copy (Copilot CLI):</p><pre><code>COPILOT_GITHUB_TOKEN=$(gh auth token) node plans/species-rename.copilot.mjs</code></pre>
-<p>In the copy:</p><pre><code>node .claude/workflow/bin/show-progress.js plans/species-rename.md</code></pre>
-<p>In the copy:</p><pre><code>cat plans/species-rename.handback.md</code></pre>
-</li>
-</ol>
-<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 9”. It walks you through the runs; it doesn’t do the task for you.</p>
-<!-- /demo-commands -->
-
 <h2>The exercise: task triage</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/09-task-triage.md">exercises/09-task-triage.md</a>. In pairs, for each card: the class, then the level, then where you stand, in the system or on it. One card is a trap.</p>
 <ol>
@@ -120,6 +66,17 @@ demos/demo.sh 16 compare 0 copilot</code></pre></div>
 <li>A flaky test, “fixed” three ways by three agent runs. Fix it.</li>
 </ol>
 
+<!-- your-path -->
+<h2 id="your-path">Your path through the exercise</h2>
+<p>Everyone does the same thinking in this exercise. What changes is how much of it you do with an agent, and that depends on what works on your computer today. The readiness check told you your track for this step (<code>readiness/readiness.sh</code>, or ask your agent to “check my readiness for the workshop”). If you didn’t run it, choose the track whose first line describes you. You can change track at any step.</p>
+<h3>Then, on your track</h3>
+<div class="paths">
+<div class="path"><p class="eyebrow">Run it</p><h3>You can run it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working.</p><p>You’ll do the exercise yourself, with your own agent, in a clean copy of the application.</p><p>Pick two cards with different classes. Do each the way your triage says: one by hand or dictated, the other with an agent at the level you chose, in a clean copy (<code>exercises/fresh-copy.sh step-9</code>). Did the route you chose fit, once you were in it?</p></div>
+<div class="path"><p class="eyebrow">Work it, or Review it</p><h3>You can work it, or you’re reviewing</h3><p class="who">This track is for you if you can’t take the run track for this step: you don’t have everything it needs, or you don’t have an agent you can use today.</p><p>You’ll work from what an agent really did, in the take behind the published episode, with your own agent if you have one.</p><p>You work from <code>review/16/</code>. Start with <code>plan/TASKS.md</code>: class each task and choose its route before you read <code>plan/DECIDE.md</code>. Then follow <code>claude/</code> or <code>copilot/</code>'s <code>README.md</code>: the floor refusing a plan, the factory's progress, and the step it held.</p></div>
+</div>
+<p>When you’ve finished, or the time is up, the room discusses what you found. If you’d like to see the demo again, or try it yourself later, the commands are at the end of this page, under <a href="#run-the-demo-yourself">Any time: run the demo yourself</a>.</p>
+<!-- /your-path -->
+
 <div class="ask">
 <p class="eyebrow">Ask the room</p>
 <ul>
@@ -129,6 +86,60 @@ demos/demo.sh 16 compare 0 copilot</code></pre></div>
 </ul>
 </div>
 <p><b>Step down when you can’t say what the automation is doing.</b> Stepping down is a designed move, not a failure. The habitat stays on. (After Warren Vanderburgh, “Children of the Magenta”.)</p>
+
+<!-- demo-commands -->
+<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>
+<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>
+<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
+<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
+<h3>16 · Three tasks, three modes</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Node.js. <b>Runs here:</b> All four, the factory included. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/16-three-modes/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 16 show
+demos/demo.sh 16 run 0 claude
+demos/demo.sh 16 diff 0 claude
+demos/demo.sh 16 compare 0 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 16 show
+demos/demo.sh 16 run 0 copilot
+demos/demo.sh 16 diff 0 copilot
+demos/demo.sh 16 compare 0 copilot</code></pre></div>
+</div>
+<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; <code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s version of the same run is, so you can put the two side by side. For the next run, use the same commands with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh 16 reset</code>.</p>
+<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, and wait for the agent to finish before you type the next:</p><ol class="runs">
+<li><p><b>Run 0</b> · Deciding the route</p>
+<p>There’s no agent in this run: you make the change yourself. <code>demo.sh</code> opens a terminal in the copy for you; type <code>exit</code> when you’ve finished.</p>
+<p>No agent. Read the three tasks and how each was routed, then watch the floor refuse a plan that marks the database step Undo.</p>
+<p>In the copy, outside the harness:</p><pre><code>cat TASKS.md DECIDE.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>sed &#x27;/^#### Step 2.1/,/^#### /s/^\*\*Class\*\*: `Migrate`/**Class**: `Undo`/&#x27; plans/species-rename.md &gt; plans/marked-undo.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>sed &#x27;s/&quot;2.1&quot;: &quot;Migrate&quot;/&quot;2.1&quot;: &quot;Undo&quot;/&#x27; plans/species-rename.plan.json &gt; plans/marked-undo.plan.json</code></pre>
+<p>In the copy, outside the harness (it refuses: that’s the point):</p><pre><code>node .claude/workflow/bin/validate-plan.js plans/marked-undo.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>rm plans/marked-undo.*</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>node .claude/workflow/bin/validate-plan.js plans/species-rename.md</code></pre>
+</li>
+<li><p><b>Run 1</b> · Run 1 of 3 · by hand · fix the typo on the owner page</p>
+<p>There’s no agent in this run: you make the change yourself. <code>demo.sh</code> opens a terminal in the copy for you; type <code>exit</code> when you’ve finished.</p>
+<p>In the copy, outside the harness:</p><pre><code>grep -rn &quot;Infomation&quot; src/main/resources/messages</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>sed -i.bak &#x27;s/Owner Infomation/Owner Information/&#x27; src/main/resources/messages/messages.properties &amp;&amp; rm src/main/resources/messages/messages.properties.bak</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff --stat</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff -U0</code></pre>
+</li>
+<li><p><b>Run 2</b> · Run 2 of 3 · one agent · a visit can&#x27;t be dated before the pet was born</p>
+<p class="prompt">A visit can&#x27;t be dated before the pet was born. Add the rule and a test that proves it.</p>
+</li>
+<li><p><b>Run 3</b> · Run 3 of 3 · the factory · rename pet type to species, everywhere</p>
+<p>There’s no agent in this run: you make the change yourself. <code>demo.sh</code> opens a terminal in the copy for you; type <code>exit</code> when you’ve finished.</p>
+<p>The factory runs the plan unattended. It may close only Undo steps; the database step is Migrate, so it holds that one for a person. In the recording it ran in a container of its own; here it runs in the copy, on your computer.</p>
+<p>Then the progress, as often as you like, and at the end the handback.</p>
+<p>In the copy (Claude Code):</p><pre><code>claude --permission-mode acceptEdits -p &quot;/execute plans/species-rename.md&quot;</code></pre>
+<p>In the copy, outside the harness (Copilot CLI):</p><pre><code>node .claude/workflow/bin/generate-workflow.js --runner copilot plans/species-rename.md</code></pre>
+<p>In the copy (Copilot CLI):</p><pre><code>COPILOT_GITHUB_TOKEN=$(gh auth token) node plans/species-rename.copilot.mjs</code></pre>
+<p>In the copy:</p><pre><code>node .claude/workflow/bin/show-progress.js plans/species-rename.md</code></pre>
+<p>In the copy:</p><pre><code>cat plans/species-rename.handback.md</code></pre>
+</li>
+</ol>
+<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask “walk me through the demo for step 9”. It explains each run, tells you what to type and what to watch for, and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>
+<!-- /demo-commands -->
 
 </main>
 <footer class="site">

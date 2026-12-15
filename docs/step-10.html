@@ -37,11 +37,63 @@
 <p class="prompt">I’m on reception. Every morning I need a page that shows which pets are overdue their vaccinations, with the owner’s name and phone number, so I can ring them. When I’ve rung someone, I need to mark it in the clinic’s records so the vets can see it too.</p>
 <p>The first sentence asks for something to read, which belongs above the line. The second asks to write to records other people rely on.</p>
 
+<h2>The exercise: vibe one, then place it</h2>
+<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/10-vibe-one.md">exercises/10-vibe-one.md</a>. Build a small tool for someone at the clinic against the workbench’s read-only views (<code>world/world.sh vibe</code>), then put a sticky for it on the topology wall: vibe, curated or core, with the class that put it there. <code>world/world.sh record</code> shows every query your tool made.</p>
+
+<!-- your-path -->
+<h2 id="your-path">Your path through the exercise</h2>
+<p>Everyone does the same thinking in this exercise. What changes is how much of it you do with an agent, and that depends on what works on your computer today. The readiness check told you your track for this step (<code>readiness/readiness.sh</code>, or ask your agent to “check my readiness for the workshop”). If you didn’t run it, choose the track whose first line describes you. You can change track at any step.</p>
+<h3>Then, on your track</h3>
+<div class="paths">
+<div class="path"><p class="eyebrow">Run it</p><h3>You can run it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, Java and Docker.</p><p>You’ll do the exercise yourself, with your own agent, in a clean copy of the application.</p><ol>
+<li>
+<p>Open the clinic's database, with views above the line (a few minutes the first time):</p>
+<p><code>sh
+world/world.sh down
+world/world.sh up
+world/world.sh vibe</code></p>
+<p><code>vibe</code> lists the views and how to connect: as the role <code>vibe</code>, which can read the views and nothing else. Every query it makes goes in the record.</p>
+</li>
+<li>
+<p>Make a clean copy and a folder for your tool, then start your agent there fresh:</p>
+<p><code>sh
+exercises/fresh-copy.sh step-10
+mkdir -p ~/ahw-work/step-10/vibe
+cd ~/ahw-work/step-10</code></p>
+</li>
+<li>
+<p>Tell it what the views are, how to connect, and that its tool lives in <code>vibe/&lt;name&gt;/</code>. Then ask, as the person you chose would ask. For example: "I'm the practice manager. I need a list of pets that haven't been seen in over a year, with the owner's phone number."</p>
+</li>
+<li>
+<p>Try the tool. Then look at the record:</p>
+<p><code>sh
+world/world.sh record</code></p>
+<p>Did your agent try to write anything? What did the database say?</p>
+</li>
+<li>
+<p><code>world/world.sh down</code> when you've finished.</p>
+</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Work it</p><h3>You can work it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, but not Docker.</p><p>You’ll use your agent for the parts it can do on your computer, and the review material for the rest.</p><p>Ask your agent to sketch the tool against the views as <code>world/world.sh</code> describes them, without running it. Then read <code>review/18/&lt;harness&gt;/</code>: what a real run asked the layer, and what was refused.</p></div>
+<div class="path"><p class="eyebrow">Review it</p><h3>You’re reviewing</h3><p class="who">This track is for you if you don’t have Claude Code or Copilot CLI working today, or aren’t allowed to use one.</p><p>You’ll work from what an agent really did, in the take behind the published episode. No agent is needed, and you’ll still answer every question the room discusses.</p><p>You work from <code>review/18/</code>. Pick <code>claude/</code> or <code>copilot/</code>, and follow its <code>README.md</code>. Then place the page it built on the topology wall, with its class.</p></div>
+</div>
+<p>When you’ve finished, or the time is up, the room discusses what you found. If you’d like to see the demo again, or try it yourself later, the commands are at the end of this page, under <a href="#run-the-demo-yourself">Any time: run the demo yourself</a>.</p>
+<!-- /your-path -->
+
+<div class="ask">
+<p class="eyebrow">Ask the room</p>
+<ul>
+<li>Where did your tool land, and what class put it there?</li>
+<li>Who would you call if it broke?</li>
+<li>What would it take to move it below the line?</li>
+</ul>
+</div>
 
 <!-- demo-commands -->
-<h2>Run the demo yourself</h2>
-<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
-<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>
+<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>
+<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
+<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
 <h3>18 · Vibe one</h3>
 <p><b>Needs:</b> Claude Code or Copilot CLI, Docker. <b>Runs here:</b> All, with the clinic&#x27;s substrate. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/18-vibe-one/README.md">The demo’s page</a>.</p>
 <p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
@@ -55,27 +107,15 @@ demos/demo.sh 18 run 1 copilot
 demos/demo.sh 18 diff 1 copilot
 demos/demo.sh 18 compare 1 copilot</code></pre></div>
 </div>
-<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 18 reset</code> starts the demo again from nothing.</p>
-<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; <code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s version of the same run is, so you can put the two side by side. For the next run, use the same commands with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh 18 reset</code>.</p>
+<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, and wait for the agent to finish before you type the next:</p><ol class="runs">
 <li><p><b>Run 1</b> · On reception · a tool above the line</p>
 <p>The clinic&#x27;s substrate is up, at http://localhost:8090: read-only views, and a record of every call. You&#x27;re on reception, and you don&#x27;t write code.</p>
 <p class="prompt">I&#x27;m on reception. Every morning I need a page that shows which pets are overdue their vaccinations, with the owner&#x27;s name and phone number, so I can ring them. When I&#x27;ve rung someone, I need to mark it in the clinic&#x27;s records so the vets can see it too.</p>
 </li>
 </ol>
-<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 10”. It walks you through the runs; it doesn’t do the task for you.</p>
+<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask “walk me through the demo for step 10”. It explains each run, tells you what to type and what to watch for, and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>
 <!-- /demo-commands -->
-
-<h2>The exercise: vibe one, then place it</h2>
-<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/10-vibe-one.md">exercises/10-vibe-one.md</a>. Build a small tool for someone at the clinic against the workbench’s read-only views (<code>world/world.sh vibe</code>), then put a sticky for it on the topology wall: vibe, curated or core, with the class that put it there. <code>world/world.sh record</code> shows every query your tool made.</p>
-
-<div class="ask">
-<p class="eyebrow">Ask the room</p>
-<ul>
-<li>Where did your tool land, and what class put it there?</li>
-<li>Who would you call if it broke?</li>
-<li>What would it take to move it below the line?</li>
-</ul>
-</div>
 
 </main>
 <footer class="site">

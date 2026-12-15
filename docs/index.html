@@ -21,22 +21,27 @@
 <p>This is the handout for the day: what each step is about, the questions to discuss, and where to find the exercises. Keep it open beside the workbench. You don’t need to read ahead.</p>
 
 <h2>Before you start</h2>
+<p>Do these three things before the first step, ideally the day before. They take about fifteen minutes, most of it the first build of the application.</p>
 <ol>
-<li>Clone the workbench: <code>git clone https://github.com/russmiles/agentic-habitats-workbench</code></li>
-<li>Run the readiness check from its root: <code>readiness/readiness.sh</code>. Or start Claude Code or Copilot CLI there and ask it to “check my readiness for the workshop”.</li>
-<li>It tells you your track for each demo, and what to do about anything missing. If something’s missing, ask for help before the first step.</li>
+<li><b>Clone the workbench.</b> In a terminal: <code>git clone https://github.com/russmiles/agentic-habitats-workbench</code>. Everything for the day is in that folder: the application, the exercises, the demos and the review material.</li>
+<li><b>Run the readiness check.</b> In the workbench’s folder: <code>readiness/readiness.sh</code>. Or, if you have Claude Code or Copilot CLI, start it in that folder and ask it to “check my readiness for the workshop”. The check changes nothing on your computer. It looks at what you have, and tells you your track for each step of the day.</li>
+<li><b>Fix what you can, and bring the rest.</b> If the check finds something missing, it says what to do about it. If you can’t fix it, that’s fine: you’ll take that step on a different track. Tell the facilitator before the first step if anything is unclear.</li>
 </ol>
 
-<h2>Three ways to take part</h2>
-<div class="grid">
-<div class="panel"><h3>Run it</h3><p>Your agent, Java and git are ready. Run each exercise as it was shown.</p></div>
-<div class="panel"><h3>Work it</h3><p>You have an agent, but not everything. Do part with your agent, part from the review material.</p></div>
-<div class="panel"><h3>Review it</h3><p>No agent, or not allowed one. Work from what an agent really did, in the takes behind the published episodes.</p></div>
-</div>
-<p><b>No one needs an agent to take part.</b> Everyone does the bets, the cards and the walls, whatever their track. Every demo is shown live, and you’re welcome to borrow from them for your own exercises.</p>
+<h2 id="tracks">Which track are you on?</h2>
+<p>Everyone takes part in every step, and nobody needs an agent to do so. Your track only decides how much of each exercise you do with an agent, and that depends on what works on your computer today.</p>
+<table>
+<tr><th>What works on your computer</th><th>Your track</th><th>What you’ll do in each exercise</th></tr>
+<tr><td>Claude Code or Copilot CLI, signed in; and Java 17, so you can build and run the application. A few steps also need Docker (steps 2, 7 and 10).</td><td><b>Run it</b></td><td>The exercise yourself, with your own agent, in a clean copy of the application that the exercise’s script makes for you.</td></tr>
+<tr><td>Claude Code or Copilot CLI, but not everything else: no Java, say, or no Docker for the steps that need it.</td><td><b>Work it</b></td><td>The parts your agent can do on your computer; the rest from the review material, which holds what an agent really did in the recording.</td></tr>
+<tr><td>No agent you can use today, or you’re not allowed one at work.</td><td><b>Review it</b></td><td>The exercise from the review material alone: the change the agent made, and what it said, in the take behind the published episode.</td></tr>
+</table>
+<p><b>Your track can change from step to step.</b> Someone without Docker, for example, runs most steps but works or reviews steps 2, 7 and 10. The readiness check tells you your track for every step, and each step’s page says what to do on each track, under <i>Your path through the exercise</i>.</p>
+<p>Whatever your track, everyone does the bets, the cards and the walls, and everyone joins the discussion. Every demo is shown live, and you’re welcome to borrow from the demos for your own exercises.</p>
 
 <h2>Run the demos yourself</h2>
-<p>Every demo on the slides can be run again, on your own computer, the way it was recorded: the same prompts, typed exactly, the same files in place, each run in a fresh session and a clean copy. Then compare your run with the take behind the episode. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/README.md"><code>demos/README.md</code></a> says what each one needs; <code>demos/demo.sh list</code> starts you off. If you’d like a guide beside you, start your agent in the workbench and ask it to walk you through a demo.</p>
+<p>Every demo on the slides can be run again on your own computer, the way it was recorded: the same prompts, typed exactly; the same files in place; each run in a fresh session and a clean copy of the application. Afterwards you can compare what your agent did with what the recording’s agent did. You don’t need to do this during the day.</p>
+<p>Each step’s page ends with the commands for its demo, in Claude Code and in Copilot CLI, and every prompt to type. To see the list of demos and what each needs, run <code>demos/demo.sh list</code> in the workbench’s folder, or read <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/README.md"><code>demos/README.md</code></a>. If you’d like a guide beside you, start your agent in the workbench’s folder and ask it to walk you through a demo.</p>
 
 <h2>On your own, or with your team</h2>
 <p>Everything here works without a facilitator. Work through the steps in order: watch each demo’s published episode (the <a href="reading.html">reading page</a> says where), do its exercise on your track, and discuss the questions with whoever you’re working with. The walls and cards work on a whiteboard, or in a shared document.</p>
@@ -71,14 +76,15 @@
 </table>
 
 <h2>How each step runs</h2>
+<p>Every step of the day follows the same pattern, so you always know what comes next:</p>
 <ol>
-<li><b>Ask your neighbour.</b> One question, two minutes, before anything is explained.</li>
-<li><b>Ideas, just in time.</b> Only what the demo needs. The step’s page has them.</li>
-<li><b>The demo, shown live.</b> Before the reveal, write down what you expect: a bet, a prediction or a card. Then watch what the agent really did.</li>
-<li><b>The exercise, on your track.</b> Open the step’s file in <code>exercises/</code> and follow your track’s section: <i>Run it</i>, <i>Work it</i> or <i>Review it</i>. Run-it and work-it exercises start your agent in a clean copy made by <code>exercises/fresh-copy.sh</code>; steps 5 and 8 build on your copy from the step before.</li>
-<li><b>Ask the room.</b> What you found goes on the whiteboard or the walls.</li>
+<li><b>Ask your neighbour.</b> One question, for two minutes, before anything is explained. It’s on the step’s page and on the slides.</li>
+<li><b>Ideas, just in time.</b> Only the ideas the demo needs, explained briefly. The step’s page has them, so you don’t need to take notes.</li>
+<li><b>The demo, shown live.</b> Before the reveal, you write down what you expect: a bet, a prediction or a decision card. Then you watch what the agent really did, and compare.</li>
+<li><b>The exercise, on your track.</b> The step’s page says what to do, under <i>Your path through the exercise</i>: first what everyone does, then the steps for your track. The full exercise is also in the workbench, in <code>exercises/</code>.</li>
+<li><b>Ask the room.</b> What you found goes on the whiteboard or the walls, and we discuss it together.</li>
 </ol>
-<p>Any time later, re-run the step’s demo with <code>demos/demo.sh</code>, or watch its episode.</p>
+<p>At the end of each step’s page are the commands to run its demo yourself, whenever you like.</p>
 
 <h2>The shape of the day</h2>
 <div class="grid">

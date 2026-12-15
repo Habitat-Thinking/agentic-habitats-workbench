@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """demo-commands.py: each step page's "Run the demo yourself" section.
 
-Writes, into docs/step-<n>.html, between the markers
+Writes, at the end of docs/step-<n>.html, between the markers
 <!-- demo-commands --> and <!-- /demo-commands -->, the commands that run
 and interact with that step's demo in Claude Code and in Copilot CLI:
 what it needs, the demo.sh commands for each harness, and each run's
@@ -100,7 +100,7 @@ def run_html(run, folder):
         elif word == "type":
             steps.append(f'<p class="prompt">{e(rest)}</p>')
         elif word == "by-hand":
-            steps.append("<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>")
+            steps.append("<p>There’s no agent in this run: you make the change yourself. <code>demo.sh</code> opens a terminal in the copy for you; type <code>exit</code> when you’ve finished.</p>")
     if before:
         out.append(f"<p><i>Before it starts:</i> {'; '.join(before)}.</p>")
     out += steps
@@ -127,11 +127,12 @@ def section(num):
                           f"demos/demo.sh {num} compare {first} {h}"])
         parts.append(f'<div class="panel"><h3>{name}</h3><pre><code>{e(cmds)}</code></pre></div>')
     parts.append("</div>")
-    parts.append("<p>Then the next run with the same commands and its number. "
-                 "When the agent has finished, exit the harness (<code>/exit</code>): "
-                 "<code>demo.sh</code> keeps the run’s change. "
-                 "<code>demos/demo.sh " + e(num) + " reset</code> starts the demo again from nothing.</p>")
-    parts.append(f'<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">')
+    parts.append("<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; "
+                 "<code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s "
+                 "version of the same run is, so you can put the two side by side. For the next run, use the same commands "
+                 "with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh " + e(num) + " reset</code>.</p>")
+    parts.append(f'<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, '
+                 f'and wait for the agent to finish before you type the next:</p><ol class="runs">')
     parts += [run_html(r, folder) for r in runs]
     parts.append("</ol>")
     return "\n".join(parts)
@@ -139,18 +140,26 @@ def section(num):
 
 def block(step):
     nums = STEP_DEMOS[step]
-    body = [START, "<h2>Run the demo yourself</h2>",
-            "<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, "
-            "<code>~/ahw-work/demo-…</code>, set up the way it was recorded. "
-            "<code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. "
-            "It never types for you: you type the prompts, and you watch.</p>",
-            "<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: "
-            "<code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li>"
-            "<li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI "
-            "(<code>gh auth login</code> first).</li></ul>"]
+    body = [START, '<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>',
+            "<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. "
+            "But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, "
+            "the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>",
+            "<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. "
+            "For each run, it makes a clean copy of the application for the agent to work in "
+            "(in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, "
+            "and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly "
+            "as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and "
+            "<code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>",
+            "<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, "
+            "skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, "
+            "put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. "
+            "The first time, it asks you to sign in (type <code>/login</code>).</li>"
+            "<li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. "
+            "It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>"]
     body += [section(n) for n in nums]
-    body += ["<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask "
-             f"“walk me through the demo for step {step}”. It walks you through the runs; it doesn’t do the task for you.</p>", END]
+    body += ["<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask "
+             f"“walk me through the demo for step {step}”. It explains each run, tells you what to type and what to watch for, "
+             "and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>", END]
     return "\n".join(body)
 
 
@@ -159,13 +168,12 @@ for step in STEP_DEMOS:
     path = os.path.join(ROOT, "docs", f"step-{step}.html")
     page = open(path, encoding="utf-8").read()
     new = block(step)
-    if START in page:
-        page2 = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: new, page, flags=re.S)
-    else:
-        m = re.search(r"\n<h2>The exercise", page)
-        if not m:
-            sys.exit(f"{path}: no exercise heading to put the section before")
-        page2 = page[:m.start()] + "\n\n" + new + "\n" + page[m.start():]
+    # It goes at the end of the page: something to come back to, after the day's own order.
+    page2 = re.sub(r"\n*" + re.escape(START) + r".*?" + re.escape(END) + r"\n*", "\n\n", page, flags=re.S)
+    at = page2.rfind("</main>")
+    if at < 0:
+        sys.exit(f"{path}: no </main>")
+    page2 = page2[:at].rstrip() + "\n\n" + new + "\n\n" + page2[at:]
     if page2 != page:
         open(path, "w", encoding="utf-8").write(page2)
         changed += 1

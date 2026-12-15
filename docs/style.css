@@ -124,6 +124,13 @@ pre {
 pre code { font-size: 14px; }
 
 ol.runs > li { margin-bottom: 18px; }
+
+.paths { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 12px 0 20px; }
+.path { border: 1px solid var(--rule); padding: 16px 20px; }
+.path h3 { margin-top: 4px; }
+.path .who { color: var(--head); font-weight: 600; }
+.path table { font-size: 0.95em; }
+.path pre { white-space: pre-wrap; }
 ol.runs .prompt { margin: 8px 0; }
 
 table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; }
