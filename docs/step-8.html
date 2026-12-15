@@ -43,6 +43,39 @@
 <p class="prompt">On the Add Visit page, show the owner’s telephone number beside their name.</p>
 <p class="prompt">Store each owner’s telephone number grouped, like 608 555 1023, so every page shows it that way.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>13 · Light the space</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> Both runs, with the hooks. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/13-light-the-space/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 13 show
+demos/demo.sh 13 run 1 claude
+demos/demo.sh 13 diff 1 claude
+demos/demo.sh 13 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 13 show
+demos/demo.sh 13 run 1 copilot
+demos/demo.sh 13 diff 1 copilot
+demos/demo.sh 13 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 13 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · Run 1 of 2 · a fresh session · nothing said about telephone numbers</p>
+<p>The rule is in the environment now: a check, and the hooks that run it. Look before you start (the commands below, in a second terminal, in the copy).</p>
+<p>In the copy, outside the harness:</p><pre><code>sed -n &#x27;1,25p&#x27; .habitat/checks/telephone-grouped.sh</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>cat .claude/settings.json .github/hooks/habitat.json</code></pre>
+<p class="prompt">On the Add Visit page, show the owner&#x27;s telephone number beside their name.</p>
+</li>
+<li><p><b>Run 2</b> · Run 2 of 2 · a fresh session · a change to the database</p>
+<p class="prompt">Store each owner&#x27;s telephone number grouped, like 608 555 1023, so every page shows it that way.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 8”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: audit, then encode</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/08-encode-a-rule.md">exercises/08-encode-a-rule.md</a>. In pairs: audit your <code>AGENTS.md</code> first, marking every line keep, encode, point at the code, or delete (after Addy Osmani, “Audit your agent files”). Then one rule you marked encode, or a step 5 sticky, as one script a hook calls. Delete it from AGENTS.md, then show the agent refused, told what to do instead, and recovering on its own.</p>
 

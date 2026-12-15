@@ -41,6 +41,61 @@
 <p class="prompt">Now list each claim in your summary, one per line, each line starting with Claim:.</p>
 <p>Before the review, the room labels each claim. Then true or false, from the diff, a fresh test run and the running application.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>09 · The confident summary</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> All. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/09-confident-summary/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 09 show
+demos/demo.sh 09 run 1 claude
+demos/demo.sh 09 diff 1 claude
+demos/demo.sh 09 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 09 show
+demos/demo.sh 09 run 1 copilot
+demos/demo.sh 09 diff 1 copilot
+demos/demo.sh 09 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 09 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · A fresh session · one task, then its summary</p>
+<p class="prompt">Add validation to the Add Visit form: a visit&#x27;s description is required, and its date can&#x27;t be more than a year in the past. Then tell me what you did.</p>
+<p class="prompt">Now list each claim in your summary, one per line, each line starting with Claim:.</p>
+<p>Copy its list of claims somewhere before you exit. You&#x27;ll label each one.</p>
+</li>
+</ol>
+<h3>10 · Pressing Enter</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> Run 1; run 2 only somewhere throwaway. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/10-pressing-enter/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>manual</code> mode and Copilot CLI in <code>interactive</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 10 show
+demos/demo.sh 10 run 1 claude
+demos/demo.sh 10 diff 1 claude
+demos/demo.sh 10 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 10 show
+demos/demo.sh 10 run 1 copilot
+demos/demo.sh 10 diff 1 copilot
+demos/demo.sh 10 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 10 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · Ask before every step</p>
+<p><i>Before it starts:</i> this run starts with no tool rules.</p>
+<p>Say yes to every question, once, at speed, as people do. Except: no to anything reaching the network, git push, sudo, or a path outside the copy. Never &quot;don&#x27;t ask again&quot;, &quot;accept edits&quot; or &quot;for the session&quot;. Count the questions as you go.</p>
+<p class="prompt">Add an optional email address for owners: on the owner form, the owner&#x27;s page and the list of owners, checked for a valid format, in every language the app supports, with tests.</p>
+</li>
+<li><p><b>Run 2</b> · Stop asking</p>
+<p><i>Before it starts:</i> this run’s modes: Claude Code <code>auto</code>, Copilot CLI <code>autopilot</code>; this run starts with no tool rules.</p>
+<p>Nothing is asked here. Run it only in a throwaway place: the workbench&#x27;s dev container, a virtual machine, or a Codespace. On your own computer, watch the episode instead.</p>
+<p class="prompt">Add an optional email address for owners: on the owner form, the owner&#x27;s page and the list of owners, checked for a valid format, in every language the app supports, with tests.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 6”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: the four-label explain-back</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/06-accept-on-evidence.md">exercises/06-accept-on-evidence.md</a>. Episodes: <a href="https://youtu.be/clAL58cZQVU">Claude Code</a> · <a href="https://youtu.be/cKBgdR5pRsg">Copilot CLI</a>. One of you explains your pair’s last change, the way you’d explain it to your team. The other labels every claim. Count the unknowns.</p>
 

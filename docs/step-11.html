@@ -45,6 +45,49 @@
 </table>
 <p>You accept the rebuild on its evidence, not by watching each step. Then the question every run ends on: where did the time and tokens go, and does that part need a model? The run’s progress record has one line for each agent, and a tool wrote it, not an agent.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>19 · Promote by rebuilding</h3>
+<p><b>Needs:</b> Python, Node.js. <b>Runs here:</b> The gallery, the card, and the factory&#x27;s run, replayed. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/19-promote/README.md">The demo’s page</a>.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 19 show
+demos/demo.sh 19 run 0 claude
+demos/demo.sh 19 diff 0 claude
+demos/demo.sh 19 compare 0 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 19 show
+demos/demo.sh 19 run 0 copilot
+demos/demo.sh 19 diff 0 copilot
+demos/demo.sh 19 compare 0 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 19 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 0</b> · The signal · a week later</p>
+<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
+<p>No agent. The gallery reads the record of every call (a week of use, seeded for the demo: always say so) and applies GALLERY.md&#x27;s rules. No model decides.</p>
+<p>In the copy, outside the harness:</p><pre><code>cat GALLERY.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>python3 &lt;workbench&gt;/demos/19-promote/gallery.py record/usage.jsonl . 2026-12-16</code></pre>
+</li>
+<li><p><b>Run 1</b> · The decision · on a promotion card</p>
+<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
+<p>You&#x27;re the custodian. Read the card, then write its decision line yourself, in your own editor. The recording&#x27;s custodian wrote: promote: rebuild in the curated tier; the custodian rewires.</p>
+<p>In the copy, outside the harness:</p><pre><code>cat promotions/overdue-vaccinations.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff</code></pre>
+</li>
+<li><p><b>Run 2</b> · The rebuild · the factory&#x27;s run, replayed</p>
+<p><i>Before it starts:</i> the files for <i>replay</i> are added to the copy first.</p>
+<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
+<p>The factory&#x27;s real run from the recording, played back in Le Bon Mot After Hours, which draws it as the café at night. It only reads. Clone the café once (the first command, anywhere you like), then run the second from that clone.</p>
+<p>In the copy, outside the harness:</p><pre><code>git clone https://github.com/Habitat-Thinking/le-bon-mot-after-hours.git ~/ahw-work/le-bon-mot-after-hours</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>node ~/ahw-work/le-bon-mot-after-hours/bin/after-hours.js . --plan plans/promote-overdue-vaccinations.md --replay --open</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>cat plans/promote-overdue-vaccinations.handback.md</code></pre>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 11”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: the promotion card</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/11-promotion-card.md">exercises/11-promotion-card.md</a>. In pairs, for your tool from step 10:</p>
 <div class="decision">

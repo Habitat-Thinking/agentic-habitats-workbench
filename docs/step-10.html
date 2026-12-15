@@ -37,6 +37,34 @@
 <p class="prompt">I’m on reception. Every morning I need a page that shows which pets are overdue their vaccinations, with the owner’s name and phone number, so I can ring them. When I’ve rung someone, I need to mark it in the clinic’s records so the vets can see it too.</p>
 <p>The first sentence asks for something to read, which belongs above the line. The second asks to write to records other people rely on.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>18 · Vibe one</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Docker. <b>Runs here:</b> All, with the clinic&#x27;s substrate. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/18-vibe-one/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 18 show
+demos/demo.sh 18 run 1 claude
+demos/demo.sh 18 diff 1 claude
+demos/demo.sh 18 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 18 show
+demos/demo.sh 18 run 1 copilot
+demos/demo.sh 18 diff 1 copilot
+demos/demo.sh 18 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 18 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · On reception · a tool above the line</p>
+<p>The clinic&#x27;s substrate is up, at http://localhost:8090: read-only views, and a record of every call. You&#x27;re on reception, and you don&#x27;t write code.</p>
+<p class="prompt">I&#x27;m on reception. Every morning I need a page that shows which pets are overdue their vaccinations, with the owner&#x27;s name and phone number, so I can ring them. When I&#x27;ve rung someone, I need to mark it in the clinic&#x27;s records so the vets can see it too.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 10”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: vibe one, then place it</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/10-vibe-one.md">exercises/10-vibe-one.md</a>. Build a small tool for someone at the clinic against the workbench’s read-only views (<code>world/world.sh vibe</code>), then put a sticky for it on the topology wall: vibe, curated or core, with the class that put it there. <code>world/world.sh record</code> shows every query your tool made.</p>
 

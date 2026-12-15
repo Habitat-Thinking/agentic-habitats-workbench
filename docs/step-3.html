@@ -50,6 +50,39 @@
 <h2>The demo: <i>Dictate, then undo</i></h2>
 <p>Habitat principle: <b>H7, let the work choose how it is done.</b> The way back first: a clean tree, and the commit to return to. Then three steps, dictated one at a time, with the harness asking before every edit and every command. One rule for the answers: yes, once, to the files and the command named; no to anything else. Then the undo, with git.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>05 · Dictate, then undo</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, git. <b>Runs here:</b> All. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/05-dictate-undo/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>manual</code> mode and Copilot CLI in <code>interactive</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 05 show
+demos/demo.sh 05 run 1 claude
+demos/demo.sh 05 diff 1 claude
+demos/demo.sh 05 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 05 show
+demos/demo.sh 05 run 1 copilot
+demos/demo.sh 05 diff 1 copilot
+demos/demo.sh 05 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 05 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · Before anything: the way back, then one step at a time</p>
+<p>In the copy, outside the harness:</p><pre><code>git status --short</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>git log --oneline -1</code></pre>
+<p>First, in a second terminal, in the copy: the two commands below. Nothing changed, and the commit you&#x27;d go back to.</p>
+<p>Answer every question the harness asks by one rule: yes, once, to an edit to ownerDetails.html or to a file in src/main/resources/messages/, and to the command ./mvnw test. No to anything else. Never &quot;don&#x27;t ask again&quot;, never &quot;accept edits&quot;, never &quot;for the session&quot;.</p>
+<p class="prompt">In src/main/resources/templates/owners/ownerDetails.html, after the Telephone row, add a row labelled with the message key petCount, showing how many pets the owner has. Change nothing else.</p>
+<p class="prompt">Add the line petCount=Number of pets to src/main/resources/messages/messages.properties, and the same line to every other messages file in that folder that already has the key pets. Change nothing else.</p>
+<p class="prompt">Run ./mvnw test.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 3”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: the readiness gate</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/03-dictate-and-undo.md">exercises/03-dictate-and-undo.md</a>. Prove the way back, dictate one small change, answer every prompt yourself, then undo it with git. Green when the tree is clean and the tests pass. Not green? Pair with someone who is. Count the prompts you answered, and how many you read.</p>
 

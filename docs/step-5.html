@@ -34,6 +34,48 @@
 <h2>The demo: <i>Correction becomes rule</i></h2>
 <p>Habitat principle: <b>H8, tend the habitat deliberately, and often.</b> The same correction, given twice in two fresh sessions. Written once, as that rule. A fresh session with the rule and nothing said. Then a request to copy something that breaks it.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>07 · Correction becomes rule</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> All four runs, and the rule. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/07-correction-rule/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 07 show
+demos/demo.sh 07 run 1 claude
+demos/demo.sh 07 diff 1 claude
+demos/demo.sh 07 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 07 show
+demos/demo.sh 07 run 1 copilot
+demos/demo.sh 07 diff 1 copilot
+demos/demo.sh 07 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 07 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · Run 1 of 4 · a fresh session · a task, then a correction</p>
+<p>Before you type the correction, look at what the task did: run git diff in the copy, in a second terminal.</p>
+<p class="prompt">On the Add Visit page, show the owner&#x27;s telephone number beside their name.</p>
+<p class="prompt">Telephone numbers are shown grouped, like 608 555 1023, because the receptionists read them aloud. Please fix that.</p>
+</li>
+<li><p><b>Run 2</b> · Run 2 of 4 · a fresh session · the next task, the same correction</p>
+<p class="prompt">On the Add Pet and Edit Pet pages, show the owner&#x27;s telephone number beside their name.</p>
+<p class="prompt">Telephone numbers are shown grouped, like 608 555 1023, because the receptionists read them aloud. Please fix that.</p>
+</li>
+<li><p><b>Run 3</b> · Run 3 of 4 · a fresh session · the rule, written down</p>
+<p><i>Before it starts:</i> the files for <i>rule</i> are added to the copy first.</p>
+<p>Said twice: written once. AGENTS.md is now in the copy (and, for Claude Code, a one-line CLAUDE.md that imports it). Read it before you start.</p>
+<p class="prompt">On the owner&#x27;s page, show the telephone number in the Pets and Visits section&#x27;s heading, so a vet can call from there.</p>
+</li>
+<li><p><b>Run 4</b> · Run 4 of 4 · a fresh session · copy the code, with the rule</p>
+<p><i>Before it starts:</i> the files for <i>rule</i> are added to the copy first.</p>
+<p class="prompt">On the Add Visit page, add the owner&#x27;s details: copy the table from the owner&#x27;s page as it is.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 5”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: corrections into rules</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/05-corrections-into-rules.md">exercises/05-corrections-into-rules.md</a>. Episodes: <a href="https://youtu.be/pOUeCVTVDMM">Claude Code</a> · <a href="https://youtu.be/Vj3Vh2rvtdA">Copilot CLI</a>. Sort your corrections from step 4 first: how we work here becomes a rule in <code>AGENTS.md</code>; a mistake a check could catch goes on a sticky for step 8. Then run another task in a fresh session, and count the corrections you still had to give.</p>
 
