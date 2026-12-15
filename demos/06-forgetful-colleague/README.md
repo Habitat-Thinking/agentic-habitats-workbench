@@ -4,7 +4,7 @@
 
 You tell the agent a house convention, and it follows it. A fresh session, given the next task, has never heard of it. The same task with the convention and its reason gets it right. Saved once as a skill, the plain task gets it right in a fresh session, with nothing said.
 
-**Episodes:** *The forgetful colleague*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *The forgetful colleague*: [Claude Code](https://youtu.be/B-Vyae6APtc) · [Copilot CLI](https://youtu.be/SqXKQWGVaHc), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 

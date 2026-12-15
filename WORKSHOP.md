@@ -17,7 +17,7 @@ A day of working with coding agents, and of the habitat they work in. Each step 
 
    Or, if you have Claude Code or Copilot CLI, start it here and ask it to "check my readiness for the workshop".
 
-   It checks your tools, then tells you which track you're on for each demo, and what to do about anything missing. It changes nothing on your machine, and asks before it sends the one short test prompt that checks you're signed in. It runs on macOS and Linux; on Windows, run it in WSL.
+   It checks your tools, then tells you which track you're on for each step of the day, and what to do about anything missing. It changes nothing on your machine, and asks before it sends the one short test prompt that checks you're signed in. It runs on macOS and Linux; on Windows, run it in WSL.
 
 3. Fix what you can. Bring the rest.
 

@@ -45,7 +45,7 @@ up() {
   # Linux it can only write the record if the record lets it.
   chmod 777 "$SUBSTRATE_STATE/record" && chmod 666 "$SUBSTRATE_STATE/record/usage.jsonl"
   printf 'Starting the clinic'"'"'s substrate on http://localhost:8090 (a minute the first time)...\n'
-  compose build -q substrate || die "the build failed"
+  compose build -q substrate || die "the build failed. If it failed at pip with CERTIFICATE_VERIFY_FAILED, your network inspects TLS (many company networks do), so the build can't reach PyPI: try it on another network, or take this demo from review/18/ and its episode"
   compose up -d --wait --quiet-pull > /dev/null 2>&1 || { compose logs --tail 20 >&2; die "it didn't start"; }
   printf 'The substrate is up: http://localhost:8090/views\n'
 }

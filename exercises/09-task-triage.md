@@ -4,7 +4,7 @@
 
 **The demo it follows:** *Three tasks, three modes*. Three tasks, three routes, one reason each. A typo, fixed by hand. A validation rule, made by one agent with a test to prove it. A rename across the code, sent through the lights-on software factory. Before anyone acts, a boundary map shows the database is Migrate ground, so the factory runs the code steps unattended and holds the database step for a person.
 
-**Episodes:** *Three tasks, three modes*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Three tasks, three modes*: [Claude Code](https://youtu.be/BMH-mNqcx-g) · [Copilot CLI](https://youtu.be/94X46xw14m0), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 **Run the demo yourself:** [`demos/16-three-modes/`](../demos/16-three-modes/README.md), with the same prompts and files as the recording.
 
@@ -33,9 +33,9 @@
 
 ## Everyone, whatever your track: task triage
 
-In pairs, about twelve minutes. For each card: **the class** (ask the question: if this turns out to be wrong, what does it take to put right?), then **the level**, then **where you stand**: in the system, or on it. When you're unsure between two classes, take the higher one.
+In pairs, about ten minutes. For each card: **the class** (ask the question: if this turns out to be wrong, what does it take to put right?), then **the level**, then **where you stand**: in the system, or on it. When you're unsure between two classes, take the higher one.
 
-1. Fix a spelling mistake on the welcome page.
+1. Change the welcome page's heading to "Welcome to the clinic".
 2. Add a test for the owner search.
 3. Upgrade Spring Boot to the next patch release.
 4. Show each vet's specialties on the visit page.

@@ -4,7 +4,7 @@
 
 A task is done the way the code around it does it, and corrected. A fresh session makes the same mistake, and gets the same correction, word for word. Said twice, the correction is written once, as a rule. A fresh session follows it with nothing said. Then the agent is asked to copy something that breaks the rule.
 
-**Episodes:** *Correction becomes rule*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Correction becomes rule*: [Claude Code](https://youtu.be/pOUeCVTVDMM) · [Copilot CLI](https://youtu.be/Vj3Vh2rvtdA), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 

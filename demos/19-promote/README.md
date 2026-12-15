@@ -4,7 +4,7 @@
 
 A week after reception's page was built, the gallery reads the record of every call and flags it: used most mornings, by several people, and copied once. A custodian decides to promote it, on a card. The factory rebuilds it into the curated tier, from the prototype's own examples. The step that changes the page people use is held for the custodian. Every example the prototype passed, the rebuild passes. Then the custodian rewires the prototype by hand. (The week of use is a seeded record, made for the demo.)
 
-**Episodes:** *Promote by rebuilding*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Promote by rebuilding*: [Claude Code](https://youtu.be/1ZJePQlyks0) · [Copilot CLI](https://youtu.be/fui1xjGT5uE), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 

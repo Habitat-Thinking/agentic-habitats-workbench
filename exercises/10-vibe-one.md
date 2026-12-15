@@ -4,7 +4,7 @@
 
 **The demo it follows:** *Vibe one*. Someone on reception, the clinic's front desk, who doesn't write code, asks for a morning page of pets overdue their vaccinations, and to mark in the clinic's records which owners they've rung. The agent builds the page in minutes, above the vibe line, against a read-only view in the Enterprise Context Layer. Its attempt to write to the clinic's records is refused. Every call, served or refused, goes in a record.
 
-**Episodes:** *Vibe one*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Vibe one*: [Claude Code](https://youtu.be/2dEefvLrojM) · [Copilot CLI](https://youtu.be/5ghqlNmigjE), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 **Run the demo yourself:** [`demos/18-vibe-one/`](../demos/18-vibe-one/README.md), with the same prompts and files as the recording.
 

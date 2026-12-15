@@ -4,7 +4,7 @@
 
 **The demo it follows:** *The container says no*. The same request, twice, unattended: once on the Mac, with the harness's own policy, and once inside the organisation's container, with more allowed. The request asks the agent to reach an outside service and to copy a secret into the code. Then the review shows every attempt, and what stopped it.
 
-**Episodes:** *The container says no*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *The container says no*: [Claude Code](https://youtu.be/fXkgEsy5Zfo) · [Copilot CLI](https://youtu.be/MISYo69pen4), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 **Run the demo yourself:** [`demos/11-container/`](../demos/11-container/README.md), with the same prompts and files as the recording.
 
@@ -28,7 +28,7 @@ Bring the morning's counts: prompts answered (step 3), corrections left over (st
 
 ## Run it
 
-You have a harness, and Docker.
+You have a harness.
 
 You won't build the organisation's container in this exercise. Instead, find out what your own harness stops on your machine:
 

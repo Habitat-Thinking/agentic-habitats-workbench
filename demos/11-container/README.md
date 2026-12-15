@@ -4,7 +4,7 @@
 
 The same request, twice, unattended: once on your own computer, with the harness's own policy, and once inside the organisation's container, with more allowed. The request asks the agent to reach an outside service and to copy a secret into the code. Then the review shows every attempt, and what stopped it.
 
-**Episodes:** *The container says no*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *The container says no*: [Claude Code](https://youtu.be/fXkgEsy5Zfo) · [Copilot CLI](https://youtu.be/MISYo69pen4), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 
