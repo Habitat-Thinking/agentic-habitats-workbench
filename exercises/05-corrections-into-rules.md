@@ -25,7 +25,10 @@ A written rule advises. It does not enforce. It's read at the start, weighed aga
 ## Everyone, whatever your track
 
 1. Bring your **corrections from step 4**.
-2. Write each one as a rule, with its reason:
+2. **Sort them first.** For each one, ask: is it *how we work here*, or *a mistake a check could catch*?
+   - How we work here goes in `AGENTS.md`, as a rule.
+   - A mistake a check could catch goes on a sticky, for step 8. A check enforces it; a rule only advises.
+3. Write each rule, with its reason:
 
    ```markdown
    # How we work here
@@ -33,7 +36,7 @@ A written rule advises. It does not enforce. It's read at the start, weighed aga
    - <The rule>, because <the reason>.
    ```
 
-3. **Count** the corrections you still have to give after the rules are in place, and put the number on a sticky.
+4. **Count** the corrections you still have to give after the rules are in place, and put the number on a sticky.
 
 ## Run it
 
