@@ -41,6 +41,14 @@
 <h2>On your own, or with your team</h2>
 <p>Everything here works without a facilitator. Work through the steps in order: watch each demo’s published episode (the <a href="reading.html">reading page</a> says where), do its exercise on your track, and discuss the questions with whoever you’re working with. The walls and cards work on a whiteboard, or in a shared document.</p>
 
+<h2>The application: Spring PetClinic</h2>
+<p>The one codebase we work on all day: a vet clinic’s front desk. Find, add and edit owners (a telephone number is ten digits); add and edit their pets, of six types, and book visits; list the vets and their specialties, as a page and as JSON at <code>/vets</code>. In ten languages. Ten owners, thirteen pets, six vets and four visits are loaded at every start, into a database that lives in memory.</p>
+<div class="grid">
+<div class="panel"><h3>Four layers</h3><p><b>Pages</b> (Thymeleaf templates) → <b>controllers</b> (Spring MVC: owners, pets, visits, vets) → <b>repositories</b> (Spring Data JPA) → <b>the database</b> (H2 in memory; MySQL or PostgreSQL by profile). No service layer: controllers call repositories directly.</p></div>
+<div class="panel"><h3>What to know first</h3><p>An owner holds their pets, and each pet its visits: save the owner, and the rest is saved with it. Every word on a page is a message key, in each language file, and a test checks they agree. Packages: <code>owner</code>, <code>vet</code>, <code>model</code>, <code>system</code>.</p></div>
+</div>
+<p>Written in 2003 by Ken Krebs and Juergen Hoeller as a tutorial for the first Spring Framework; on GitHub since 2013; Spring Boot since 2016. The workbench is a snapshot of <a href="https://github.com/spring-projects/spring-petclinic">spring-projects/spring-petclinic</a> (Apache 2.0).</p>
+
 <h2>The day</h2>
 <table>
 <tr><th>Length</th><th>Step</th></tr>
