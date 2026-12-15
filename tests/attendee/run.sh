@@ -191,7 +191,7 @@ PY
   _c="$HOME/ahw-work/attendee-test"
   rm -rf "$_c"
   exercises/fresh-copy.sh attendee-test > "$OUT/logs/fresh-copy.log" 2>&1 || true
-  if [ -d "$_c/.git" ] && [ ! -e "$_c/exercises" ] && [ ! -e "$_c/review" ] && [ ! -e "$_c/demos" ] && [ ! -e "$_c/.claude" ]; then
+  if [ -d "$_c/.git" ] && [ ! -e "$_c/exercises" ] && [ ! -e "$_c/review" ] && [ ! -e "$_c/demos" ] && [ ! -e "$_c/tests" ] && [ ! -e "$_c/.claude" ]; then
     note PASS - - - "exercises/fresh-copy.sh makes a copy without the workshop's folders"
   else
     note FAIL - - - "exercises/fresh-copy.sh makes a copy without the workshop's folders" "see logs/fresh-copy.log"
