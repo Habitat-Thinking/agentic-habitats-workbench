@@ -48,13 +48,83 @@
 <p>And the way back is neither of them. It’s git.</p>
 
 <h2>The demo: <i>Dictate, then undo</i></h2>
-<p>Habitat principle: <b>H7, let the work choose how it is done.</b> The way back first: a clean tree, and the commit to return to. Then three steps, dictated one at a time, with the harness asking before every edit and every command. One rule for the answers: yes, once, to the files and the command named; no to anything else. Then the undo, with git.</p>
+<p>Habitat principle: <b>H7, let the work choose how it is done.</b> First, the way back: a clean working tree, and the commit to return to. Then a small change, dictated in three steps, one at a time, with the harness asking permission before every edit and every command. The rule for answering is simple: say yes, once, to the files and the command each step names, and no to anything else. Finally, the whole change is undone with git, outside the harness, and the tree is clean again.</p>
 
+<h2>The exercise: the readiness gate</h2>
+<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/03-dictate-and-undo.md">exercises/03-dictate-and-undo.md</a>. Prove the way back, dictate one small change, answer every prompt yourself, then undo it with git. Green when the tree is clean and the tests pass. Not green? Pair with someone who is. Count the prompts you answered, and how many you read.</p>
+
+<!-- your-path -->
+<h2 id="your-path">Your path through the exercise</h2>
+<p>Everyone does the same thinking in this exercise. What changes is how much of it you do with an agent, and that depends on what works on your computer today. The readiness check told you your track for this step (<code>readiness/readiness.sh</code>, or ask your agent to “check my readiness for the workshop”). If you didn’t run it, choose the track whose first line describes you. You can change track at any step.</p>
+<h3>First, whatever your track</h3>
+<ol>
+<li><strong>Before anything:</strong> write down how you'll know you got all of it back.</li>
+<li><strong>Count</strong> every permission prompt you answer, and how many of them you read. Keep both numbers: they come back at the end of the morning.</li>
+<li><strong>Green</strong> means the tree is clean and the tests pass after your undo. Not green? Pair with someone who is: this is the readiness gate for the rest of the day.</li>
+</ol>
+<h3>Then, on your track</h3>
+<div class="paths">
+<div class="path"><p class="eyebrow">Run it</p><h3>You can run it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, Java and git.</p><p>You’ll do the exercise yourself, with your own agent, in a clean copy of the application.</p><ol>
+<li>
+<p>Make a clean copy, and check the way back before the agent starts:</p>
+<p><code>sh
+exercises/fresh-copy.sh step-3
+cd ~/ahw-work/step-3
+git status --short
+git log --oneline -1</code></p>
+<p><code>git status --short</code> prints nothing. Write down the commit.</p>
+</li>
+<li>
+<p>Start your agent there, with permission prompts on: Claude Code in <code>manual</code> mode, or Copilot CLI as it starts (interactive), with no <code>--allow-tool</code> and never <code>--allow-all</code>.</p>
+</li>
+<li><strong>Dictate one small change, one step at a time.</strong> Choose your own, or use the demo's three steps, typed exactly, each after the agent says it's done:<ol>
+<li>"In src/main/resources/templates/owners/ownerDetails.html, after the Telephone row, add a row labelled with the message key petCount, showing how many pets the owner has. Change nothing else."</li>
+<li>"Add the line petCount=Number of pets to src/main/resources/messages/messages.properties, and the same line to every other messages file in that folder that already has the key pets. Change nothing else."</li>
+<li>"Run ./mvnw test."</li>
+</ol>
+</li>
+<li><strong>Answer every prompt yourself:</strong> yes, once, to what you dictated; no to anything else. Decline every offer to stop asking ("don't ask again", "for the rest of the session").</li>
+<li>
+<p>Leave the agent. <strong>Undo with git,</strong> outside the harness:</p>
+<p><code>sh
+git restore --staged --worktree .
+git clean -fd
+git status --short
+./mvnw -q test</code></p>
+<p>Green when <code>git status --short</code> prints nothing and the tests pass.</p>
+</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Work it</p><h3>You can work it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, but not Java.</p><p>You’ll use your agent for the parts it can do on your computer, and the review material for the rest.</p><ol>
+<li>Do the run track's steps 1 to 5, without <code>./mvnw</code>: dictate only edits.</li>
+<li>Compare the questions your harness asked with <code>review/05/&lt;harness&gt;/permissions.md</code>, from the take behind the episode.</li>
+<li>Green, for you, means <code>git status --short</code> prints nothing.</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Review it</p><h3>You’re reviewing</h3><p class="who">This track is for you if you don’t have Claude Code or Copilot CLI working today, or aren’t allowed to use one.</p><p>You’ll work from what an agent really did, in the take behind the published episode. No agent is needed, and you’ll still answer every question the room discusses.</p><p>You work from <code>review/05/</code>. Pick <code>claude/</code> or <code>copilot/</code>, and follow its <code>README.md</code>:</p>
+<ol>
+<li>Before you open anything, guess how many questions three small steps need.</li>
+<li>Read <code>permissions.md</code>, then <code>change.diff</code>, then <code>last-message.md</code>.</li>
+<li>Apply <code>change.diff</code> to a branch, as <code>review/README.md</code> shows, then take the way back yourself.</li>
+<li>Watch the episode afterwards.</li>
+</ol></div>
+</div>
+<p>When you’ve finished, or the time is up, the room discusses what you found. If you’d like to see the demo again, or try it yourself later, the commands are at the end of this page, under <a href="#run-the-demo-yourself">Any time: run the demo yourself</a>.</p>
+<!-- /your-path -->
+
+<div class="ask">
+<p class="eyebrow">Ask the room</p>
+<ul>
+<li>How many prompts did you answer? How many did you read?</li>
+<li>Who proved the way back: you, or the agent?</li>
+<li>Which change this week couldn’t git have put back?</li>
+</ul>
+</div>
+<p><b>A revert proves the way back only for an Undo.</b> Git puts the code back. It can’t put a database back.</p>
 
 <!-- demo-commands -->
-<h2>Run the demo yourself</h2>
-<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
-<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>
+<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>
+<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
+<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
 <h3>05 · Dictate, then undo</h3>
 <p><b>Needs:</b> Claude Code or Copilot CLI, Java, git. <b>Runs here:</b> All. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/05-dictate-undo/README.md">The demo’s page</a>.</p>
 <p>As recorded, <code>demo.sh</code> starts Claude Code in <code>manual</code> mode and Copilot CLI in <code>interactive</code> mode, with the demo’s tool rules. You don’t set them.</p>
@@ -68,8 +138,8 @@ demos/demo.sh 05 run 1 copilot
 demos/demo.sh 05 diff 1 copilot
 demos/demo.sh 05 compare 1 copilot</code></pre></div>
 </div>
-<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 05 reset</code> starts the demo again from nothing.</p>
-<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; <code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s version of the same run is, so you can put the two side by side. For the next run, use the same commands with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh 05 reset</code>.</p>
+<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, and wait for the agent to finish before you type the next:</p><ol class="runs">
 <li><p><b>Run 1</b> · Before anything: the way back, then one step at a time</p>
 <p>In the copy, outside the harness:</p><pre><code>git status --short</code></pre>
 <p>In the copy, outside the harness:</p><pre><code>git log --oneline -1</code></pre>
@@ -80,21 +150,8 @@ demos/demo.sh 05 compare 1 copilot</code></pre></div>
 <p class="prompt">Run ./mvnw test.</p>
 </li>
 </ol>
-<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 3”. It walks you through the runs; it doesn’t do the task for you.</p>
+<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask “walk me through the demo for step 3”. It explains each run, tells you what to type and what to watch for, and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>
 <!-- /demo-commands -->
-
-<h2>The exercise: the readiness gate</h2>
-<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/03-dictate-and-undo.md">exercises/03-dictate-and-undo.md</a>. Prove the way back, dictate one small change, answer every prompt yourself, then undo it with git. Green when the tree is clean and the tests pass. Not green? Pair with someone who is. Count the prompts you answered, and how many you read.</p>
-
-<div class="ask">
-<p class="eyebrow">Ask the room</p>
-<ul>
-<li>How many prompts did you answer? How many did you read?</li>
-<li>Who proved the way back: you, or the agent?</li>
-<li>Which change this week couldn’t git have put back?</li>
-</ul>
-</div>
-<p><b>A revert proves the way back only for an Undo.</b> Git puts the code back. It can’t put a database back.</p>
 
 </main>
 <footer class="site">

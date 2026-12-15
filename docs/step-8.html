@@ -39,15 +39,89 @@
 <p>Claude Code reads hooks from <code>.claude/settings.json</code>; Copilot CLI from <code>.github/hooks/</code>. One script can sit behind both.</p>
 
 <h2>The demo: <i>Light the space</i></h2>
-<p>Habitat principle: <b>H8, tend the habitat deliberately, and often.</b> This morning’s rule about telephone numbers, moved out of the Markdown and into a check that hooks run on every edit. Nothing about telephones is said:</p>
+<p>Habitat principle: <b>H8, tend the habitat deliberately, and often.</b> This morning’s rule about telephone numbers has moved out of <code>AGENTS.md</code> and into a small check script. The harness’s hooks run the check on every edit the agent makes, and CI runs the same check. In two fresh sessions, nobody mentions telephone numbers at all:</p>
 <p class="prompt">On the Add Visit page, show the owner’s telephone number beside their name.</p>
 <p class="prompt">Store each owner’s telephone number grouped, like 608 555 1023, so every page shows it that way.</p>
 
+<h2>The exercise: audit, then encode</h2>
+<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/08-encode-a-rule.md">exercises/08-encode-a-rule.md</a>. In pairs: audit your <code>AGENTS.md</code> first, marking every line keep, encode, point at the code, or delete (after Addy Osmani, “Audit your agent files”). Then one rule you marked encode, or a step 5 sticky, as one script a hook calls. Delete it from AGENTS.md, then show the agent refused, told what to do instead, and recovering on its own.</p>
+
+<!-- your-path -->
+<h2 id="your-path">Your path through the exercise</h2>
+<p>Everyone does the same thinking in this exercise. What changes is how much of it you do with an agent, and that depends on what works on your computer today. The readiness check told you your track for this step (<code>readiness/readiness.sh</code>, or ask your agent to “check my readiness for the workshop”). If you didn’t run it, choose the track whose first line describes you. You can change track at any step.</p>
+<h3>First, whatever your track</h3>
+<p>In pairs, <strong>audit your <code>AGENTS.md</code> first</strong> (two minutes). Rules are written for older models and older code, and stay (after Addy Osmani, "Audit your agent files", 2026). Mark every line:</p>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Keep</strong></td>
+<td>Only a person could tell the agent this: how to run the right checks, the expensive commands, what not to touch.</td>
+</tr>
+<tr>
+<td><strong>Encode</strong></td>
+<td>It must always hold. A check should enforce it.</td>
+</tr>
+<tr>
+<td><strong>Point at the code</strong></td>
+<td>The code says it better than the sentence does. Name the file instead.</td>
+</tr>
+<tr>
+<td><strong>Delete</strong></td>
+<td>It's generic advice, or the agent can see it in the code anyway.</td>
+</tr>
+</tbody>
+</table>
+<p>Then choose <strong>one rule</strong> to encode: one you marked <em>encode</em>, or a sticky from step 5. Write down, before you encode it:</p>
+<ol>
+<li>what the check looks at (a file, a line, a command);</li>
+<li>what it refuses;</li>
+<li><strong>what its message tells the agent to do instead.</strong></li>
+</ol>
+<h3>Then, on your track</h3>
+<div class="paths">
+<div class="path"><p class="eyebrow">Run it</p><h3>You can run it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working.</p><p>You’ll do the exercise yourself, with your own agent, in a clean copy of the application.</p><ol>
+<li>Work in your step 5 copy, or a new one: <code>exercises/fresh-copy.sh step-8</code>.</li>
+<li>Write the check as <strong>one script</strong> that takes a file's path and exits non-zero with its message on standard error. Start from the demo's, in <code>review/13/habitat/</code>:<ul>
+<li><code>check-telephone-grouped.sh</code>: a check on one file;</li>
+<li><code>check-hook.sh</code>: how a hook hands the file to the check, and the answer back to each harness.</li>
+</ul>
+</li>
+<li>Call it from your harness's hooks:<ul>
+<li><strong>Claude Code:</strong> <code>.claude/settings.json</code>, as in <code>review/13/habitat/hooks-claude-code.json</code>. A <code>PostToolUse</code> hook on <code>Edit|Write</code>; exit code 2 and standard error reach the model.</li>
+<li><strong>Copilot CLI:</strong> <code>.github/hooks/&lt;name&gt;.json</code>, as in <code>review/13/habitat/hooks-copilot-cli.json</code>. A <code>postToolUse</code> hook on <code>edit|create</code>; JSON on standard output reaches the model.</li>
+</ul>
+</li>
+<li><strong>Delete the rule from <code>AGENTS.md</code>.</strong> Commit.</li>
+<li>Start a fresh session and give a task that would break the rule, without mentioning it. Watch for the hook firing, and the agent recovering on its own.</li>
+<li>If you have time: the same script as a CI step (<code>review/13/habitat/ci-workflow.yml</code>).</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Work it, or Review it</p><h3>You can work it, or you’re reviewing</h3><p class="who">This track is for you if you can’t take the run track for this step: you don’t have everything it needs, or you don’t have an agent you can use today.</p><p>You’ll work from what an agent really did, in the take behind the published episode, with your own agent if you have one.</p><p>You work from <code>review/13/</code>. Read <code>habitat/</code> first: what each check refuses, and what its message says. Then follow <code>claude/</code> or <code>copilot/</code>'s <code>README.md</code>: two runs, and what each hook firing did to them. Then write your own rule's check, on paper: what it looks at, what it refuses, and its message.</p></div>
+</div>
+<p>When you’ve finished, or the time is up, the room discusses what you found. If you’d like to see the demo again, or try it yourself later, the commands are at the end of this page, under <a href="#run-the-demo-yourself">Any time: run the demo yourself</a>.</p>
+<!-- /your-path -->
+
+<div class="ask">
+<p class="eyebrow">Ask the room</p>
+<ul>
+<li>What did your audit delete?</li>
+<li>Which rule couldn’t you encode? Why not?</li>
+<li>What did your refusal tell the agent to do instead?</li>
+<li>Who can switch your hook off?</li>
+</ul>
+</div>
+<p><b>A refusal that says what to do instead is how a habitat teaches.</b></p>
 
 <!-- demo-commands -->
-<h2>Run the demo yourself</h2>
-<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
-<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>
+<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>
+<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
+<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
 <h3>13 · Light the space</h3>
 <p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> Both runs, with the hooks. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/13-light-the-space/README.md">The demo’s page</a>.</p>
 <p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
@@ -61,8 +135,8 @@ demos/demo.sh 13 run 1 copilot
 demos/demo.sh 13 diff 1 copilot
 demos/demo.sh 13 compare 1 copilot</code></pre></div>
 </div>
-<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 13 reset</code> starts the demo again from nothing.</p>
-<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; <code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s version of the same run is, so you can put the two side by side. For the next run, use the same commands with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh 13 reset</code>.</p>
+<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, and wait for the agent to finish before you type the next:</p><ol class="runs">
 <li><p><b>Run 1</b> · Run 1 of 2 · a fresh session · nothing said about telephone numbers</p>
 <p>The rule is in the environment now: a check, and the hooks that run it. Look before you start (the commands below, in a second terminal, in the copy).</p>
 <p>In the copy, outside the harness:</p><pre><code>sed -n &#x27;1,25p&#x27; .habitat/checks/telephone-grouped.sh</code></pre>
@@ -73,22 +147,8 @@ demos/demo.sh 13 compare 1 copilot</code></pre></div>
 <p class="prompt">Store each owner&#x27;s telephone number grouped, like 608 555 1023, so every page shows it that way.</p>
 </li>
 </ol>
-<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 8”. It walks you through the runs; it doesn’t do the task for you.</p>
+<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask “walk me through the demo for step 8”. It explains each run, tells you what to type and what to watch for, and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>
 <!-- /demo-commands -->
-
-<h2>The exercise: audit, then encode</h2>
-<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/08-encode-a-rule.md">exercises/08-encode-a-rule.md</a>. In pairs: audit your <code>AGENTS.md</code> first, marking every line keep, encode, point at the code, or delete (after Addy Osmani, “Audit your agent files”). Then one rule you marked encode, or a step 5 sticky, as one script a hook calls. Delete it from AGENTS.md, then show the agent refused, told what to do instead, and recovering on its own.</p>
-
-<div class="ask">
-<p class="eyebrow">Ask the room</p>
-<ul>
-<li>What did your audit delete?</li>
-<li>Which rule couldn’t you encode? Why not?</li>
-<li>What did your refusal tell the agent to do instead?</li>
-<li>Who can switch your hook off?</li>
-</ul>
-</div>
-<p><b>A refusal that says what to do instead is how a habitat teaches.</b></p>
 
 </main>
 <footer class="site">

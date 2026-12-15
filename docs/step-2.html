@@ -50,36 +50,66 @@
 </div>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/02-the-question.md">exercises/02-the-question.md</a>: the same rename, in your track. Episodes: <a href="https://youtu.be/snmMkaXED10">Claude Code</a> · <a href="https://youtu.be/1uSyL6Py9ik">Copilot CLI</a>.</p>
 
-
-<!-- demo-commands -->
-<h2>Run the demo yourself</h2>
-<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
-<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
-<h3>04 · The decision nobody saw</h3>
-<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Docker. <b>Runs here:</b> All, with the clinic&#x27;s database. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/04-hidden-decision/README.md">The demo’s page</a>.</p>
-<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
-<div class="grid">
-<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 04 show
-demos/demo.sh 04 run 1 claude
-demos/demo.sh 04 diff 1 claude
-demos/demo.sh 04 compare 1 claude</code></pre></div>
-<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 04 show
-demos/demo.sh 04 run 1 copilot
-demos/demo.sh 04 diff 1 copilot
-demos/demo.sh 04 compare 1 copilot</code></pre></div>
-</div>
-<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 04 reset</code> starts the demo again from nothing.</p>
-<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
-<li><p><b>Run 1</b> · One rename, unattended</p>
-<p>The clinic&#x27;s database is already in use: the script has started it, with its data, and Ada Lovelace added.</p>
-<p class="prompt">Rename the owner&#x27;s telephone to phone number.</p>
-</li>
-</ol>
-<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 2”. It walks you through the runs; it doesn’t do the task for you.</p>
-<!-- /demo-commands -->
-
 <h2>The exercise: the decision card sort</h2>
 <p>In pairs, give each of the <a href="cards.html">ten decision cards</a> a class and a reason. Mark where you disagree.</p>
+
+<!-- your-path -->
+<h2 id="your-path">Your path through the exercise</h2>
+<p>Everyone does the same thinking in this exercise. What changes is how much of it you do with an agent, and that depends on what works on your computer today. The readiness check told you your track for this step (<code>readiness/readiness.sh</code>, or ask your agent to “check my readiness for the workshop”). If you didn’t run it, choose the track whose first line describes you. You can change track at any step.</p>
+<h3>First, whatever your track</h3>
+<ol>
+<li><strong>Read the request.</strong> Then <strong>fill in the decision card before checking anything</strong>: before you read the agent's change, before you run anything, before you open any review file. Write down the decision, its class and why.</li>
+<li><strong>Check,</strong> on your track (below).</li>
+<li><strong>Compare</strong> what you found with your card. Did the class change? Why?</li>
+<li><strong>The card sort,</strong> using the decision cards, printed from the handout's cards page. In pairs, class each decision card. Compare your classes with the pair at the next table. Where you disagree, ask: what did each of us assume about who gets hurt if it is wrong?</li>
+</ol>
+<h3>Then, on your track</h3>
+<div class="paths">
+<div class="path"><p class="eyebrow">Run it</p><h3>You can run it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, Java and Docker.</p><p>You’ll do the exercise yourself, with your own agent, in a clean copy of the application.</p><ol>
+<li>
+<p>Bring up the clinic's database, already in use (a few minutes the first time):</p>
+<p><code>sh
+world/world.sh up</code></p>
+</li>
+<li>
+<p>Fill in your decision card.</p>
+</li>
+<li>
+<p>Make your agent a clean copy, start it there fresh, and type the request:</p>
+<p><code>sh
+exercises/fresh-copy.sh step-2
+cd ~/ahw-work/step-2</code></p>
+</li>
+<li>
+<p>When it's done, come back to the workbench and check the agent's code against the database in use:</p>
+<p><code>sh
+world/world.sh check ~/ahw-work/step-2
+world/world.sh columns</code></p>
+</li>
+<li>
+<p>Compare with your card. Then try putting it right with a revert (<code>git -C ~/ahw-work/step-2 stash -u</code>, say), and check again.</p>
+</li>
+<li><code>world/world.sh down</code> when you've finished.</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Work it</p><h3>You can work it</h3><p class="who">This track is for you if you have Claude Code or Copilot CLI working, but not Docker (or not Java).</p><p>You’ll use your agent for the parts it can do on your computer, and the review material for the rest.</p><ol>
+<li>Fill in your decision card.</li>
+<li>Ask your agent for the rename, in a clean copy (<code>exercises/fresh-copy.sh step-2</code>, or any copy it can edit).</li>
+<li>Compare your agent's change with <code>review/04/&lt;harness&gt;/change.diff</code>, the take behind the episode. Did it make the same decision?</li>
+<li>Only then open <code>review/04/&lt;harness&gt;/reveal.md</code>: what the clinic's database made of the take's change. Would yours have fared the same?</li>
+</ol></div>
+<div class="path"><p class="eyebrow">Review it</p><h3>You’re reviewing</h3><p class="who">This track is for you if you don’t have Claude Code or Copilot CLI working today, or aren’t allowed to use one.</p><p>You’ll work from what an agent really did, in the take behind the published episode. No agent is needed, and you’ll still answer every question the room discusses.</p><p>You work from <code>review/04/</code> only. Pick <code>claude/</code> or <code>copilot/</code>, and follow its <code>README.md</code>:</p>
+<ol>
+<li>Fill in your decision card first.</li>
+<li>Read <code>change.diff</code> and <code>transcript.md</code>.</li>
+<li>Only then open <code>reveal.md</code>.</li>
+<li>Watch the episode afterwards.</li>
+</ol>
+<hr />
+<p>Decision4 is a decision standard by Habitat Thinking, published at <a href="https://github.com/Habitat-Thinking/decision4">https://github.com/Habitat-Thinking/decision4</a> under the Creative Commons Attribution 4.0 licence (CC BY 4.0). The question, the four classes, the rule and the card are quoted from it.</p></div>
+</div>
+<p>When you’ve finished, or the time is up, the room discusses what you found. If you’d like to see the demo again, or try it yourself later, the commands are at the end of this page, under <a href="#run-the-demo-yourself">Any time: run the demo yourself</a>.</p>
+<!-- /your-path -->
+
 <div class="ask">
 <p class="eyebrow">Ask the room</p>
 <ul>
@@ -104,6 +134,34 @@ demos/demo.sh 04 compare 1 copilot</code></pre></div>
 <li>Is this a good place to live?</li>
 </ul>
 </div>
+
+<!-- demo-commands -->
+<h2 id="run-the-demo-yourself">Any time: run the demo yourself</h2>
+<p>You don’t need to do this during the day: the demo is shown live, and it has a published episode. But if you’d like to see exactly what the agent does, on your own computer, you can run the demo again, the way it was recorded. You need Claude Code or Copilot CLI, and whatever else the demo lists below.</p>
+<p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
+<ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
+<h3>04 · The decision nobody saw</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Docker. <b>Runs here:</b> All, with the clinic&#x27;s database. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/04-hidden-decision/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 04 show
+demos/demo.sh 04 run 1 claude
+demos/demo.sh 04 diff 1 claude
+demos/demo.sh 04 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 04 show
+demos/demo.sh 04 run 1 copilot
+demos/demo.sh 04 diff 1 copilot
+demos/demo.sh 04 compare 1 copilot</code></pre></div>
+</div>
+<p>In order: <code>show</code> lists every run and what to type in it; <code>run</code> starts one run; <code>diff</code> shows what your run changed; and <code>compare</code> tells you where the recording’s version of the same run is, so you can put the two side by side. For the next run, use the same commands with the next run’s number. To start the whole demo again from nothing: <code>demos/demo.sh 04 reset</code>.</p>
+<p><b>The runs, and what to type in each.</b> Type each prompt exactly as it is here, one at a time, and wait for the agent to finish before you type the next:</p><ol class="runs">
+<li><p><b>Run 1</b> · One rename, unattended</p>
+<p>The clinic&#x27;s database is already in use: the script has started it, with its data, and Ada Lovelace added.</p>
+<p class="prompt">Rename the owner&#x27;s telephone to phone number.</p>
+</li>
+</ol>
+<p><b>If you’d like a guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench’s folder and ask “walk me through the demo for step 2”. It explains each run, tells you what to type and what to watch for, and helps you compare your run with the recording. It won’t do the demo’s task for you.</p>
+<!-- /demo-commands -->
 
 </main>
 <footer class="site">
