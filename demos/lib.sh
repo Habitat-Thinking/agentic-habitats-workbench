@@ -183,7 +183,7 @@ make_copy() {
   mkdir -p "$WORK_DIR" || exit 1
   git -C "$REPO_ROOT" archive "$_ref" | tar -x -C "$WORK_DIR" || die "couldn't export $_ref"
   rm -rf "$WORK_DIR/exercises" "$WORK_DIR/review" "$WORK_DIR/world" "$WORK_DIR/readiness" \
-    "$WORK_DIR/demos" "$WORK_DIR/.claude" "$WORK_DIR/docs" "$WORK_DIR/WORKSHOP.md" "$WORK_DIR/NOTICE"
+    "$WORK_DIR/demos" "$WORK_DIR/tests" "$WORK_DIR/.claude" "$WORK_DIR/docs" "$WORK_DIR/WORKSHOP.md" "$WORK_DIR/NOTICE"
   sed '1,/^# Spring PetClinic/{/^# Spring PetClinic/!d;}' "$WORK_DIR/README.md" > "$WORK_DIR/README.md.tmp" &&
     mv "$WORK_DIR/README.md.tmp" "$WORK_DIR/README.md"
   for _s in $DEMO_SHARED; do
