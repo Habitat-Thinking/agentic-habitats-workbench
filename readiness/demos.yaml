@@ -1,8 +1,12 @@
-# What each of the day's demos needs. readiness.sh reads this file.
+# What each step of the day needs, on the run track: its exercise, as the
+# step's handout page says under "Your path through the exercise". One
+# entry per demo, named as on the slides; Pressing Enter, which has no
+# exercise of its own, needs what its live run needs. readiness.sh reads
+# this file. What re-running a demo needs is in demos/<demo>/demo.conf.
 #
 # name:     the demo's name, as it is on the slides
 # step:     the step of the day that follows it
-# needs:    any of harness, java, git, docker
+# needs:    any of harness, java, git, docker (the step's run track)
 # without:  your track if something it needs is missing
 # work_if_only_missing: if only these are missing, your track is Work
 #
@@ -14,6 +18,7 @@ demos:
     step: 0
     needs: [harness, java, git]
     without: Review
+    work_if_only_missing: [java, git]
 
   - name: Two prompts, two programs
     step: 1
@@ -24,12 +29,13 @@ demos:
     step: 2
     needs: [harness, java, docker]
     without: Review
-    work_if_only_missing: [docker]
+    work_if_only_missing: [docker, java]
 
   - name: Dictate, then undo
     step: 3
-    needs: [harness, git]
+    needs: [harness, java, git]
     without: Review
+    work_if_only_missing: [java]
 
   - name: The forgetful colleague
     step: 4
@@ -45,6 +51,7 @@ demos:
     step: 6
     needs: [harness, java]
     without: Review
+    work_if_only_missing: [java]
 
   - name: Pressing Enter
     step: 6
@@ -53,23 +60,24 @@ demos:
 
   - name: The container says no
     step: 7
-    needs: [harness, docker]
+    needs: [harness]
     without: Review
 
   - name: Light the space
     step: 8
-    needs: [harness, java]
+    needs: [harness]
     without: Review
 
   - name: Three tasks, three modes
     step: 9
-    needs: [harness, java, docker]
+    needs: [harness]
     without: Review
 
   - name: Vibe one
     step: 10
-    needs: [harness, docker]
+    needs: [harness, java, docker]
     without: Review
+    work_if_only_missing: [docker]
 
   - name: Promote by rebuilding
     step: 11

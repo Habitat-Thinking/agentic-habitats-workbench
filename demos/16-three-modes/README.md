@@ -4,7 +4,7 @@
 
 Three tasks, three routes, one reason each. A typo, fixed by hand. A validation rule, made by one agent with a test to prove it. A rename across the code, sent through the lights-on software factory. Before anyone acts, a boundary map shows the database is Migrate ground, so the factory runs the code steps unattended and holds the database step for a person.
 
-**Episodes:** *Three tasks, three modes*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Three tasks, three modes*: [Claude Code](https://youtu.be/BMH-mNqcx-g) · [Copilot CLI](https://youtu.be/94X46xw14m0), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 

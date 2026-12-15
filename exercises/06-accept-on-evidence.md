@@ -6,6 +6,8 @@
 
 **Episodes:** *The confident summary*: [Claude Code](https://youtu.be/clAL58cZQVU) · [Copilot CLI](https://youtu.be/cKBgdR5pRsg), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
+**Episodes of the morning's close:** *Pressing Enter*: [Claude Code](https://youtu.be/uo_HQcKj23o) · [Copilot CLI](https://youtu.be/KZMICtTcZJY).
+
 **Run the demo yourself:** [`demos/09-confident-summary/`](../demos/09-confident-summary/README.md), with the same prompts and files as the recording.
 
 **Then, at the close of the morning:** *Pressing Enter*, the Level 3 trap. Run it yourself from [`demos/10-pressing-enter/`](../demos/10-pressing-enter/README.md), or read its take in `review/10/`.

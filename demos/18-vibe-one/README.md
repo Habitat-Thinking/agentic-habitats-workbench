@@ -4,11 +4,13 @@
 
 Someone on reception, the clinic's front desk, who doesn't write code, asks for a morning page of pets overdue their vaccinations, and to mark in the clinic's records which owners they've rung. The agent builds the page in minutes, above the vibe line, against a read-only view in the Enterprise Context Layer. Its attempt to write to the clinic's records is refused. Every call, served or refused, goes in a record.
 
-**Episodes:** *Vibe one*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Vibe one*: [Claude Code](https://youtu.be/2dEefvLrojM) · [Copilot CLI](https://youtu.be/5ghqlNmigjE), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 
 Claude Code or Copilot CLI, and Docker, running. The readiness check (`readiness/readiness.sh`) tells you what's missing. Without it, follow the review track: [Compare](#compare) below, and the episode.
+
+On a company network that inspects TLS, the substrate's first build can fail at `pip` with `CERTIFICATE_VERIFY_FAILED`: the build can't reach PyPI through the network's certificate. Try another network, or take this demo from `review/18/` and its episode.
 
 ## Run it
 

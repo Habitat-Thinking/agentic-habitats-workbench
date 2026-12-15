@@ -233,7 +233,10 @@ ask_signin() {
     SIGNIN=no
     return 0
   fi
-  if [ ! -r /dev/tty ] || ! { : < /dev/tty; } 2> /dev/null; then
+  # In a subshell: a failed redirection on a special built-in such as :
+  # ends a POSIX shell outright (dash, and macOS's sh), with no output, as
+  # it does when there's no terminal: an agent's shell, a pipe, CI.
+  if [ ! -r /dev/tty ] || ! (: < /dev/tty) 2> /dev/null; then
     SIGNIN=unasked
     return 0
   fi

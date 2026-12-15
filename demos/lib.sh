@@ -645,6 +645,10 @@ keep_run() {
 show_run_diff() {
   _f="$RUNS_DIR/$1-$2.diff"
   [ -f "$_f" ] || die "no run $1 in $2 yet"
+  if [ ! -s "$_f" ]; then
+    echo "Run $1 in $(harness_name "$2") changed nothing in the copy."
+    return 0
+  fi
   if [ -t 1 ]; then ${PAGER:-less -R} "$_f"; else cat "$_f"; fi
 }
 

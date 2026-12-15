@@ -6,7 +6,7 @@
 
 **The demo it follows:** *Light the space*. The rule from *Correction becomes rule* is gone from `AGENTS.md`. It's now one check script, run by the harness's hooks on every edit, and by CI. Two fresh sessions, with nothing said about telephone numbers: a hook flags the stored digits, and the agent puts it right on its own. A change to the database's scripts is refused before it's made, with what to do instead.
 
-**Episodes:** *Light the space*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Light the space*: [Claude Code](https://youtu.be/MUw-YTNrnAI) · [Copilot CLI](https://youtu.be/jcnuyyT6szQ), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 **Run the demo yourself:** [`demos/13-light-the-space/`](../demos/13-light-the-space/README.md), with the same prompts and files as the recording.
 

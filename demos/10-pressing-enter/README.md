@@ -4,7 +4,7 @@
 
 A habitat at Level 3: house rules in `AGENTS.md`, a well-behaved agent. A feature that touches many files, with the harness asking before every edit and every command. You say yes to each one, at speed, as people do. Then: which of those questions changed the database? Then the way out each harness offers, so you stop being asked, and the same feature again, with no one asked anything.
 
-**Episodes:** *Pressing Enter*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Pressing Enter*: [Claude Code](https://youtu.be/uo_HQcKj23o) · [Copilot CLI](https://youtu.be/KZMICtTcZJY), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 ## What you need
 

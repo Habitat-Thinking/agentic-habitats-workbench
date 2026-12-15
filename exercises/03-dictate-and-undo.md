@@ -6,7 +6,7 @@
 
 **The demo it follows:** *Dictate, then undo*. Before the agent starts, the way back is checked. Then a small change is dictated one step at a time, with the harness asking before every edit and every command. Then the change is undone with git, not with the agent.
 
-**Episodes:** *Dictate, then undo*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *Dictate, then undo*: [Claude Code](https://youtu.be/g_dbI00Mhss) · [Copilot CLI](https://youtu.be/Nv-DZO22MoY), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 **Run the demo yourself:** [`demos/05-dictate-undo/`](../demos/05-dictate-undo/README.md), with the same prompts and files as the recording.
 
