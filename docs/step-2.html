@@ -50,6 +50,34 @@
 </div>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/02-the-question.md">exercises/02-the-question.md</a>: the same rename, in your track. Episodes: <a href="https://youtu.be/snmMkaXED10">Claude Code</a> · <a href="https://youtu.be/1uSyL6Py9ik">Copilot CLI</a>.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>04 · The decision nobody saw</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Docker. <b>Runs here:</b> All, with the clinic&#x27;s database. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/04-hidden-decision/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 04 show
+demos/demo.sh 04 run 1 claude
+demos/demo.sh 04 diff 1 claude
+demos/demo.sh 04 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 04 show
+demos/demo.sh 04 run 1 copilot
+demos/demo.sh 04 diff 1 copilot
+demos/demo.sh 04 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 04 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · One rename, unattended</p>
+<p>The clinic&#x27;s database is already in use: the script has started it, with its data, and Ada Lovelace added.</p>
+<p class="prompt">Rename the owner&#x27;s telephone to phone number.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 2”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: the decision card sort</h2>
 <p>In pairs, give each of the <a href="cards.html">ten decision cards</a> a class and a reason. Mark where you disagree.</p>
 <div class="ask">

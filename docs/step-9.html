@@ -53,6 +53,60 @@
 </div>
 <p><b>Nobody marks their own take.</b> The running order is a script, not a model, and a tool keeps the record. <b>Never spend inference on what is deterministic.</b> The model is called to write code, fix a red gate and refute a claim. (The factory is Gojko Adzic’s lights-on software factory, MIT.)</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>16 · Three tasks, three modes</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Node.js. <b>Runs here:</b> All four, the factory included. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/16-three-modes/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 16 show
+demos/demo.sh 16 run 0 claude
+demos/demo.sh 16 diff 0 claude
+demos/demo.sh 16 compare 0 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 16 show
+demos/demo.sh 16 run 0 copilot
+demos/demo.sh 16 diff 0 copilot
+demos/demo.sh 16 compare 0 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 16 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 0</b> · Deciding the route</p>
+<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
+<p>No agent. Read the three tasks and how each was routed, then watch the floor refuse a plan that marks the database step Undo.</p>
+<p>In the copy, outside the harness:</p><pre><code>cat TASKS.md DECIDE.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>sed &#x27;/^#### Step 2.1/,/^#### /s/^\*\*Class\*\*: `Migrate`/**Class**: `Undo`/&#x27; plans/species-rename.md &gt; plans/marked-undo.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>sed &#x27;s/&quot;2.1&quot;: &quot;Migrate&quot;/&quot;2.1&quot;: &quot;Undo&quot;/&#x27; plans/species-rename.plan.json &gt; plans/marked-undo.plan.json</code></pre>
+<p>In the copy, outside the harness (it refuses: that’s the point):</p><pre><code>node .claude/workflow/bin/validate-plan.js plans/marked-undo.md</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>rm plans/marked-undo.*</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>node .claude/workflow/bin/validate-plan.js plans/species-rename.md</code></pre>
+</li>
+<li><p><b>Run 1</b> · Run 1 of 3 · by hand · fix the typo on the owner page</p>
+<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
+<p>In the copy, outside the harness:</p><pre><code>grep -rn &quot;Infomation&quot; src/main/resources/messages</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>sed -i.bak &#x27;s/Owner Infomation/Owner Information/&#x27; src/main/resources/messages/messages.properties &amp;&amp; rm src/main/resources/messages/messages.properties.bak</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff --stat</code></pre>
+<p>In the copy, outside the harness:</p><pre><code>git --no-pager diff -U0</code></pre>
+</li>
+<li><p><b>Run 2</b> · Run 2 of 3 · one agent · a visit can&#x27;t be dated before the pet was born</p>
+<p class="prompt">A visit can&#x27;t be dated before the pet was born. Add the rule and a test that proves it.</p>
+</li>
+<li><p><b>Run 3</b> · Run 3 of 3 · the factory · rename pet type to species, everywhere</p>
+<p>No agent in this run: <code>demo.sh</code> gives you a shell in the copy. Make the change yourself, then <code>exit</code>.</p>
+<p>The factory runs the plan unattended. It may close only Undo steps; the database step is Migrate, so it holds that one for a person. In the recording it ran in a container of its own; here it runs in the copy, on your computer.</p>
+<p>Then the progress, as often as you like, and at the end the handback.</p>
+<p>In the copy (Claude Code):</p><pre><code>claude --permission-mode acceptEdits -p &quot;/execute plans/species-rename.md&quot;</code></pre>
+<p>In the copy, outside the harness (Copilot CLI):</p><pre><code>node .claude/workflow/bin/generate-workflow.js --runner copilot plans/species-rename.md</code></pre>
+<p>In the copy (Copilot CLI):</p><pre><code>COPILOT_GITHUB_TOKEN=$(gh auth token) node plans/species-rename.copilot.mjs</code></pre>
+<p>In the copy:</p><pre><code>node .claude/workflow/bin/show-progress.js plans/species-rename.md</code></pre>
+<p>In the copy:</p><pre><code>cat plans/species-rename.handback.md</code></pre>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 9”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: task triage</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/09-task-triage.md">exercises/09-task-triage.md</a>. In pairs, for each card: the class, then the level, then where you stand, in the system or on it. One card is a trap.</p>
 <ol>

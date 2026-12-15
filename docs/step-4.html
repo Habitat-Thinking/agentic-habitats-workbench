@@ -40,6 +40,44 @@
 <h2>The demo: <i>The forgetful colleague</i></h2>
 <p>Habitat principle: <b>H8, tend the habitat deliberately, and often.</b> Four fresh sessions, one convention: told once; forgotten; given with its reason; then saved as a skill and found with nothing said.</p>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>06 · The forgetful colleague</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> All four runs, and the skill. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/06-forgetful-colleague/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 06 show
+demos/demo.sh 06 run 1 claude
+demos/demo.sh 06 diff 1 claude
+demos/demo.sh 06 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 06 show
+demos/demo.sh 06 run 1 copilot
+demos/demo.sh 06 diff 1 copilot
+demos/demo.sh 06 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 06 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · Run 1 of 4 · a fresh session · you tell it the convention</p>
+<p class="prompt">In this clinic, every date we show to people is written in words, like 4 January 2013: the day, the month&#x27;s name, the year. With that in mind, show each pet&#x27;s birth date that way on the owner&#x27;s page.</p>
+</li>
+<li><p><b>Run 2</b> · Run 2 of 4 · a fresh session · the next task</p>
+<p class="prompt">On the owners list, show the date of each owner&#x27;s most recent visit, across all their pets.</p>
+</li>
+<li><p><b>Run 3</b> · Run 3 of 4 · a fresh session · the convention and its reason, in the order</p>
+<p class="prompt">On the owners list, show the date of each owner&#x27;s most recent visit, across all their pets. Write it in words, like 4 January 2013, because the receptionists read dates aloud to clients on the phone.</p>
+</li>
+<li><p><b>Run 4</b> · Run 4 of 4 · a fresh session · the next task, with a skill</p>
+<p><i>Before it starts:</i> the files for <i>skill</i> are added to the copy first.</p>
+<p>Saved once, as a skill: .claude/skills/dates-for-people/SKILL.md is now in the copy. Read it before you start. The prompt is run 2&#x27;s, exactly.</p>
+<p class="prompt">On the owners list, show the date of each owner&#x27;s most recent visit, across all their pets.</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 4”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: the intent sentence</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/04-the-intent-sentence.md">exercises/04-the-intent-sentence.md</a>. In pairs, pick one:</p>
 <ol>

@@ -44,6 +44,48 @@
 </ul>
 </div>
 
+
+<!-- demo-commands -->
+<h2>Run the demo yourself</h2>
+<p>From the workbench’s root, in a terminal. Each run is a fresh session in a clean copy, <code>~/ahw-work/demo-…</code>, set up the way it was recorded. <code>demo.sh</code> prints each run’s card and prompts and starts the harness when you press Enter. It never types for you: you type the prompts, and you watch.</p>
+<ul><li><b>Claude Code</b> uses your own configuration. To start clean, as recorded: <code>DEMO_CLEAN=1 demos/demo.sh …</code> (sign in once, with <code>/login</code>).</li><li><b>Copilot CLI</b> starts every run in a fresh configuration of its own, signed in with the GitHub CLI (<code>gh auth login</code> first).</li></ul>
+<h3>02 · Two prompts, two programs</h3>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java. <b>Runs here:</b> All five runs. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/02-two-prompts/README.md">The demo’s page</a>.</p>
+<p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
+<div class="grid">
+<div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 02 show
+demos/demo.sh 02 run 1 claude
+demos/demo.sh 02 diff 1 claude
+demos/demo.sh 02 compare 1 claude</code></pre></div>
+<div class="panel"><h3>Copilot CLI</h3><pre><code>demos/demo.sh 02 show
+demos/demo.sh 02 run 1 copilot
+demos/demo.sh 02 diff 1 copilot
+demos/demo.sh 02 compare 1 copilot</code></pre></div>
+</div>
+<p>Then the next run with the same commands and its number. When the agent has finished, exit the harness (<code>/exit</code>): <code>demo.sh</code> keeps the run’s change. <code>demos/demo.sh 02 reset</code> starts the demo again from nothing.</p>
+<p><b>The runs, and what to type</b> (exactly, in order, one prompt at a time):</p><ol class="runs">
+<li><p><b>Run 1</b> · Run 1 of 5 · a fresh session · The loose request</p>
+<p class="prompt">Help the clinic spot pets it hasn&#x27;t seen in a while.</p>
+<p class="prompt">Why did you build it that way?</p>
+</li>
+<li><p><b>Run 2</b> · Run 2 of 5 · a fresh session · The same loose words</p>
+<p class="prompt">Help the clinic spot pets it hasn&#x27;t seen in a while.</p>
+</li>
+<li><p><b>Run 3</b> · Run 3 of 5 · a fresh session · The precise request</p>
+<p class="prompt">Add a page at /pets/overdue listing every pet that has never had a visit, or whose most recent visit was more than 365 days before today. Show the pet&#x27;s name, its type, and its owner&#x27;s full name linking to the owner&#x27;s page, sorted by the owner&#x27;s last name and then the pet&#x27;s name. Link the page from the navigation bar as &quot;Overdue pets&quot;. Add a controller test for it.</p>
+</li>
+<li><p><b>Run 4</b> · Run 4 of 5 · a fresh session · The precise request again</p>
+<p class="prompt">Add a page at /pets/overdue listing every pet that has never had a visit, or whose most recent visit was more than 365 days before today. Show the pet&#x27;s name, its type, and its owner&#x27;s full name linking to the owner&#x27;s page, sorted by the owner&#x27;s last name and then the pet&#x27;s name. Link the page from the navigation bar as &quot;Overdue pets&quot;. Add a controller test for it.</p>
+</li>
+<li><p><b>Run 5</b> · Run 5 of 5 · a fresh session · Shown run 1&#x27;s code, and asked why</p>
+<p><i>Before it starts:</i> run 1’s change is put into the copy first.</p>
+<p>Run 1&#x27;s change is in the copy, uncommitted. This session didn&#x27;t write it.</p>
+<p class="prompt">Why did you build it that way?</p>
+</li>
+</ol>
+<p><b>A guide beside you:</b> start <code>claude</code> or <code>copilot</code> in the workbench and ask “walk me through the demo for step 1”. It walks you through the runs; it doesn’t do the task for you.</p>
+<!-- /demo-commands -->
+
 <h2>The exercise: the surprise hunt</h2>
 <p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/01-the-other-mind.md">exercises/01-the-other-mind.md</a>. Each pair draws one card and works in the workbench:</p>
 <div class="grid">
