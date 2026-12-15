@@ -4,7 +4,7 @@
 
 **The demo it follows:** *The confident summary*. The agent is asked to add validation and say what it did. It reports with confidence. Then each of its claims is put beside the evidence: how it could know it, and whether it's true, from the diff, a fresh test run and the running application.
 
-**Episodes:** *The confident summary*, in Claude Code and in Copilot CLI, in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
+**Episodes:** *The confident summary*: [Claude Code](https://youtu.be/clAL58cZQVU) · [Copilot CLI](https://youtu.be/cKBgdR5pRsg), in the Engineering Agentic Habitats playlist on the Software Enchiridion channel.
 
 **Run the demo yourself:** [`demos/09-confident-summary/`](../demos/09-confident-summary/README.md), with the same prompts and files as the recording.
 

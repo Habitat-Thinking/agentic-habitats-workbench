@@ -35,6 +35,16 @@ You may be on a different track for each step. The readiness check tells you whi
 
 The review track is for anyone who can't, or may not, run an agent: no licence, no network, or a policy that says no. It works from what an agent really did, in the takes behind the published episodes.
 
+## On the day
+
+Every step runs the same way: a question for your neighbour; the ideas the demo needs; the demo, shown live, with your prediction written down first; the exercise on your track, from the step's file in `exercises/`; then a question for the room. The handout has a page for each step, and the timetable: <https://russmiles.github.io/agentic-habitats-workbench/>.
+
+## After the day
+
+- Keep your Monday card.
+- Re-run any demo (below), and work through any exercise on your own.
+- Tidy up when you're done: your copies and runs are in `~/ahw-work`. If you started the clinic's database, stop it with `world/world.sh down`.
+
 ## Run the demos yourself
 
 Every demo on the slides can be run again, on your own computer, the way it was recorded: the same prompts, typed exactly, the same files in place, the same permission mode, each run in a fresh session and a clean copy. Then compare your run with the take behind the episode, in `review/`.
