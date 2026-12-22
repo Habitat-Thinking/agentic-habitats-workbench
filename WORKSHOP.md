@@ -41,6 +41,7 @@ Every step runs the same way: a question for your neighbour; the ideas the demo 
 
 ## After the day
 
+- Share it with your team: <https://russmiles.github.io/agentic-habitats-workbench/take-away.html> has the videos, the workbench and where to start.
 - Keep your Monday card.
 - Re-run any demo (below), and work through any exercise on your own.
 - Tidy up when you're done: your copies and runs are in `~/ahw-work`. If you started the clinic's database, stop it with `world/world.sh down`.
