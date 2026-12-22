@@ -23,7 +23,7 @@ A day of working with coding agents, and of the habitat they work in. Each step 
 
 **Ask for help before the first step** with anything the check found: arrive a little early if you can.
 
-**On your own?** Everything here works without a facilitator. Work through `exercises/` in order, watch each step's published episode, and use the handout's pages for the ideas and the questions: <https://russmiles.github.io/agentic-habitats-workbench/>.
+**On your own?** Everything here works without a facilitator. Work through `exercises/` in order, watch each step's published episode, and use the handout's pages for the ideas and the questions: <https://habitat-thinking.github.io/agentic-habitats-workbench/>.
 
 ## The three tracks
 
@@ -37,11 +37,11 @@ The review track is for anyone who can't, or may not, run an agent: no licence, 
 
 ## On the day
 
-Every step runs the same way: a question for your neighbour; the ideas the demo needs; the demo, shown live, with your prediction written down first; the exercise on your track, from the step's file in `exercises/`; then a question for the room. The handout has a page for each step, and the timetable: <https://russmiles.github.io/agentic-habitats-workbench/>.
+Every step runs the same way: a question for your neighbour; the ideas the demo needs; the demo, shown live, with your prediction written down first; the exercise on your track, from the step's file in `exercises/`; then a question for the room. The handout has a page for each step, and the timetable: <https://habitat-thinking.github.io/agentic-habitats-workbench/>.
 
 ## After the day
 
-- Share it with your team: <https://russmiles.github.io/agentic-habitats-workbench/take-away.html> has the videos, the workbench and where to start.
+- Share it with your team: <https://habitat-thinking.github.io/agentic-habitats-workbench/take-away.html> has the videos, the workbench and where to start.
 - Keep your Monday card.
 - Re-run any demo (below), and work through any exercise on your own.
 - Tidy up when you're done: your copies and runs are in `~/ahw-work`. If you started the clinic's database, stop it with `world/world.sh down`.
@@ -63,7 +63,7 @@ demos/demo.sh 06 run 1 claude      # or copilot
 | Where | What |
 |---|---|
 | `WORKSHOP.md` | This page |
-| `docs/` | The handout, published at <https://russmiles.github.io/agentic-habitats-workbench/>: the day, Habitat Thinking, each step's ideas and questions, and the decision cards |
+| `docs/` | The handout, published at <https://habitat-thinking.github.io/agentic-habitats-workbench/>: the day, Habitat Thinking, each step's ideas and questions, and the decision cards |
 | `demos/` | Every demo on the slides, to run again yourself: the same prompts, files and settings as the recording (`demos/README.md`) |
 | `exercises/` | One page per step of the day, from `00-the-fast-change.md` to `11-promotion-card.md` |
 | `review/` | The review track: each demo's changes, and its transcript or the agent's own messages, per harness |

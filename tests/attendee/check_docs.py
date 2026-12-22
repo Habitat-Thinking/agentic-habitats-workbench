@@ -68,7 +68,7 @@ for page in PAGES:
         note(os.path.exists(path), f"link in {page}", target)
 
 # A handout page links to the repository's files on GitHub: those must exist here.
-GH = re.compile(r"https://github\.com/russmiles/agentic-habitats-workbench/(?:blob|tree)/main/([^\"#)\s]+)")
+GH = re.compile(r"https://github\.com/Habitat-Thinking/agentic-habitats-workbench/(?:blob|tree)/main/([^\"#)\s]+)")
 for page in PAGES:
     for path in GH.findall(open(os.path.join(ROOT, page), encoding="utf-8").read()):
         note(os.path.exists(os.path.join(ROOT, path)), f"GitHub link in {page}", path)

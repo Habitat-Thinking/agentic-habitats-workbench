@@ -51,7 +51,7 @@
 <p>Habitat principle: <b>H7, let the work choose how it is done.</b> First, the way back: a clean working tree, and the commit to return to. Then a small change, dictated in three steps, one at a time, with the harness asking permission before every edit and every command. The rule for answering is simple: say yes, once, to the files and the command each step names, and no to anything else. Finally, the whole change is undone with git, outside the harness, and the tree is clean again.</p>
 
 <h2>The exercise: the readiness gate</h2>
-<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/03-dictate-and-undo.md">exercises/03-dictate-and-undo.md</a>. Episodes: <a href="https://youtu.be/g_dbI00Mhss">Claude Code</a> · <a href="https://youtu.be/Nv-DZO22MoY">Copilot CLI</a>. Prove the way back, dictate one small change, answer every prompt yourself, then undo it with git. Green when the tree is clean and the tests pass. Not green? Pair with someone who is. Count the prompts you answered, and how many you read.</p>
+<p><a href="https://github.com/Habitat-Thinking/agentic-habitats-workbench/blob/main/exercises/03-dictate-and-undo.md">exercises/03-dictate-and-undo.md</a>. Episodes: <a href="https://youtu.be/g_dbI00Mhss">Claude Code</a> · <a href="https://youtu.be/Nv-DZO22MoY">Copilot CLI</a>. Prove the way back, dictate one small change, answer every prompt yourself, then undo it with git. Green when the tree is clean and the tests pass. Not green? Pair with someone who is. Count the prompts you answered, and how many you read.</p>
 
 <!-- your-path -->
 <h2 id="your-path">Your path through the exercise</h2>
@@ -126,7 +126,7 @@ git status --short
 <p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
 <ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
 <h3>05 · Dictate, then undo</h3>
-<p><b>Needs:</b> Claude Code or Copilot CLI, Java, git. <b>Runs here:</b> All. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/05-dictate-undo/README.md">The demo’s page</a>.</p>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, git. <b>Runs here:</b> All. <a href="https://github.com/Habitat-Thinking/agentic-habitats-workbench/blob/main/demos/05-dictate-undo/README.md">The demo’s page</a>.</p>
 <p>As recorded, <code>demo.sh</code> starts Claude Code in <code>manual</code> mode and Copilot CLI in <code>interactive</code> mode, with the demo’s tool rules. You don’t set them.</p>
 <div class="grid">
 <div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 05 show
@@ -155,7 +155,7 @@ demos/demo.sh 05 compare 1 copilot</code></pre></div>
 
 </main>
 <footer class="site">
-<p>The handout for <i>In the System, On the System</i>, a one-day Habitat Thinking workshop. The workbench and everything in it: <a href="https://github.com/russmiles/agentic-habitats-workbench">github.com/russmiles/agentic-habitats-workbench</a>. Spring PetClinic is Apache 2.0. Decision4 is by Habitat Thinking (CC BY 4.0). The Habitat Thinking Manifesto is CC BY-SA 4.0.</p>
+<p>The handout for <i>In the System, On the System</i>, a one-day Habitat Thinking workshop. The workbench and everything in it: <a href="https://github.com/Habitat-Thinking/agentic-habitats-workbench">github.com/Habitat-Thinking/agentic-habitats-workbench</a>. Spring PetClinic is Apache 2.0. Decision4 is by Habitat Thinking (CC BY 4.0). The Habitat Thinking Manifesto is CC BY-SA 4.0.</p>
 </footer>
 </body>
 </html>
