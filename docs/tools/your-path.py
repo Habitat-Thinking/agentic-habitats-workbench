@@ -28,7 +28,7 @@ import sys
 import markdown
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-GITHUB = "https://github.com/russmiles/agentic-habitats-workbench/blob/main"
+GITHUB = "https://github.com/Habitat-Thinking/agentic-habitats-workbench/blob/main"
 START, END = "<!-- your-path -->", "<!-- /your-path -->"
 
 TRACKS = {

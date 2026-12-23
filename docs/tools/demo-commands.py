@@ -29,7 +29,7 @@ STEP_DEMOS = {0: ["01"], 1: ["02"], 2: ["04"], 3: ["05"], 4: ["06"], 5: ["07"],
 NEEDS = {"harness": "Claude Code or Copilot CLI", "java": "Java", "git": "git",
          "docker": "Docker", "node": "Node.js", "python": "Python"}
 START, END = "<!-- demo-commands -->", "<!-- /demo-commands -->"
-GITHUB = "https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos"
+GITHUB = "https://github.com/Habitat-Thinking/agentic-habitats-workbench/blob/main/demos"
 
 e = html.escape
 

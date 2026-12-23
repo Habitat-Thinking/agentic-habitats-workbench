@@ -54,7 +54,7 @@
 <p><b>Nobody marks their own take.</b> The running order is a script, not a model, and a tool keeps the record. <b>Never spend inference on what is deterministic.</b> The model is called to write code, fix a red gate and refute a claim. (The factory is Gojko Adzic’s lights-on software factory, MIT.)</p>
 
 <h2>The exercise: task triage</h2>
-<p><a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/exercises/09-task-triage.md">exercises/09-task-triage.md</a>. Episodes: <a href="https://youtu.be/BMH-mNqcx-g">Claude Code</a> · <a href="https://youtu.be/94X46xw14m0">Copilot CLI</a>. In pairs, for each card: the class, then the level, then where you stand, in the system or on it. One card is a trap.</p>
+<p><a href="https://github.com/Habitat-Thinking/agentic-habitats-workbench/blob/main/exercises/09-task-triage.md">exercises/09-task-triage.md</a>. Episodes: <a href="https://youtu.be/BMH-mNqcx-g">Claude Code</a> · <a href="https://youtu.be/94X46xw14m0">Copilot CLI</a>. In pairs, for each card: the class, then the level, then where you stand, in the system or on it. One card is a trap.</p>
 <ol>
 <li>Change the welcome page’s heading to “Welcome to the clinic”.</li>
 <li>Add a test for the owner search.</li>
@@ -93,7 +93,7 @@
 <p>Open a terminal in the workbench’s folder (the one you cloned), and use <code>demos/demo.sh</code>. For each run, it makes a clean copy of the application for the agent to work in (in <code>~/ahw-work</code>), adds the files the run needs, shows you the run’s card and the prompts to type, and starts the agent when you press Enter. It never types for you: you type each prompt yourself, exactly as shown, and watch what the agent does. When the agent has finished, type <code>/exit</code>, and <code>demo.sh</code> keeps a record of what it changed, so you can look at it and compare it with the recording.</p>
 <ul><li><b>If you use Claude Code:</b> the demo uses your own Claude Code settings, so your own instructions, skills and plugins come too, and they can change what the agent does. To start clean, exactly as the recording did, put <code>DEMO_CLEAN=1</code> in front of the command, for example <code>DEMO_CLEAN=1 demos/demo.sh 07 run 1 claude</code>. The first time, it asks you to sign in (type <code>/login</code>).</li><li><b>If you use Copilot CLI:</b> every run starts with fresh settings of its own, as the recording did. It signs in with the GitHub command-line tool, so run <code>gh auth login</code> once first if you haven’t.</li></ul>
 <h3>16 · Three tasks, three modes</h3>
-<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Node.js. <b>Runs here:</b> All four, the factory included. <a href="https://github.com/russmiles/agentic-habitats-workbench/blob/main/demos/16-three-modes/README.md">The demo’s page</a>.</p>
+<p><b>Needs:</b> Claude Code or Copilot CLI, Java, Node.js. <b>Runs here:</b> All four, the factory included. <a href="https://github.com/Habitat-Thinking/agentic-habitats-workbench/blob/main/demos/16-three-modes/README.md">The demo’s page</a>.</p>
 <p>As recorded, <code>demo.sh</code> starts Claude Code in <code>dontAsk</code> mode and Copilot CLI in <code>autopilot</code> mode, with the demo’s tool rules. You don’t set them.</p>
 <div class="grid">
 <div class="panel"><h3>Claude Code</h3><pre><code>demos/demo.sh 16 show
@@ -143,7 +143,7 @@ demos/demo.sh 16 compare 0 copilot</code></pre></div>
 
 </main>
 <footer class="site">
-<p>The handout for <i>In the System, On the System</i>, a one-day Habitat Thinking workshop. The workbench and everything in it: <a href="https://github.com/russmiles/agentic-habitats-workbench">github.com/russmiles/agentic-habitats-workbench</a>. Spring PetClinic is Apache 2.0. Decision4 is by Habitat Thinking (CC BY 4.0). The Habitat Thinking Manifesto is CC BY-SA 4.0.</p>
+<p>The handout for <i>In the System, On the System</i>, a one-day Habitat Thinking workshop. The workbench and everything in it: <a href="https://github.com/Habitat-Thinking/agentic-habitats-workbench">github.com/Habitat-Thinking/agentic-habitats-workbench</a>. Spring PetClinic is Apache 2.0. Decision4 is by Habitat Thinking (CC BY 4.0). The Habitat Thinking Manifesto is CC BY-SA 4.0.</p>
 </footer>
 </body>
 </html>
