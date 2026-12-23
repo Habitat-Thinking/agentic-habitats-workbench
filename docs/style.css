@@ -163,6 +163,9 @@ td b { color: var(--head); }
 .ask .eyebrow { margin-top: 14px; }
 .ask li { margin: 8px 0; color: var(--head); }
 
+.columns { columns: 2 280px; }
+.columns li { break-inside: avoid; }
+
 .source { font-size: 17px; opacity: 0.85; }
 
 .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
